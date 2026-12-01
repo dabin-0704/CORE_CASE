@@ -118,7 +118,15 @@ const ProductDetailModalContent: React.FC<ProductDetailModalContentProps> = ({
         {/* Modal Top Header Bar */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-900/10 bg-white/80 backdrop-blur-md">
           <div className="flex items-center gap-2 text-xs">
-            <span className="font-bold uppercase tracking-wider text-slate-800">
+            <span
+              className={`font-bold uppercase tracking-wider ${
+                product.core === 'dot'
+                  ? 'text-sky-500'
+                  : product.core === 'angel'
+                  ? 'text-purple-600'
+                  : 'text-pink-500'
+              }`}
+            >
               {product.core.toUpperCase()} CORE
             </span>
             <span className="text-slate-400">/</span>

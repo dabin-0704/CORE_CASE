@@ -250,7 +250,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
               const isWishlisted = wishlistIds.includes(product.id);
               const coreAccent = {
                 dot: '#38bdf8',
-                angel: '#ffffff',
+                angel: '#9333ea',
                 ballet: '#f472b6',
               }[product.core];
               const coreHover = {
@@ -358,10 +358,7 @@ export const CatalogSection: React.FC<CatalogSectionProps> = ({
                           className="font-bold uppercase tracking-wider"
                           style={{
                             color: coreAccent,
-                            textShadow:
-                              product.core === 'angel'
-                                ? '0 0 2px rgba(71, 85, 105, 0.85), 0 1px 2px rgba(15, 23, 42, 0.4)'
-                                : '0 1px 1px rgba(15, 23, 42, 0.14)',
+                            textShadow: '0 1px 1px rgba(15, 23, 42, 0.14)',
                           }}
                         >
                           {product.core.toUpperCase()}
