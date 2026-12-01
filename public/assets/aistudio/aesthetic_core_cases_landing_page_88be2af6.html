@@ -1,0 +1,1212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CORE_CASE | Aesthetic Phone Cases & Accessories</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter, Montserrat, Press Start 2P for Dotcore, Playfair Display for Balletcore -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:ital,wght@0,600;1,400&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              black: '#090a0f',
+              dot: '#00ffcc',
+              dotDark: '#0d2226',
+              angel: '#a78bfa',
+              angelBg: '#1e1b4b',
+              ballet: '#f472b6',
+              balletBg: '#2a1625',
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            pixel: ['"Press Start 2P"', 'cursive'],
+            serif: ['"Playfair Display"', 'serif'],
+            script: ['"Alex Brush"', 'cursive'],
+          },
+          keyframes: {
+            marquee: {
+              '0%': { transform: 'translateX(0%)' },
+              '100%': { transform: 'translateX(-50%)' },
+            },
+            float: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(-12px) rotate(3deg)' },
+            },
+            pulseGlow: {
+              '0%, 100%': { opacity: 0.4 },
+              '50%': { opacity: 0.8 },
+            }
+          },
+          animation: {
+            marquee: 'marquee 25s linear infinite',
+            float: 'float 5s ease-in-out infinite',
+            floatSlow: 'float 7s ease-in-out infinite 1s',
+            pulseGlow: 'pulseGlow 4s ease-in-out infinite',
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Custom Theme Dynamic Styling */
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #090a0f;
+      color: #f8fafc;
+      overflow-x: hidden;
+      transition: background-color 0.5s ease, color 0.5s ease;
+    }
+
+    /* Glassmorphic Cards */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.03);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .glass-panel-hover {
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .glass-panel-hover:hover {
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Dynamic Core Specific Themes */
+    /* DOT CORE THEME */
+    body.theme-dot {
+      --accent: #00ffcc;
+      --accent-glow: rgba(0, 255, 204, 0.25);
+      --bg-gradient: radial-gradient(circle at 50% 20%, #0d2a2a 0%, #090a0f 70%);
+    }
+    body.theme-dot .theme-text-accent { color: #00ffcc; }
+    body.theme-dot .theme-bg-accent { background-color: #00ffcc; color: #000000; }
+    body.theme-dot .theme-border-accent { border-color: #00ffcc; }
+    body.theme-dot .hero-headline { font-family: 'Press Start 2P', cursive; font-size: 2rem; line-height: 1.4; }
+
+    /* ANGEL CORE THEME */
+    body.theme-angel {
+      --accent: #c084fc;
+      --accent-glow: rgba(192, 132, 252, 0.25);
+      --bg-gradient: radial-gradient(circle at 50% 20%, #2e1065 0%, #090a0f 70%);
+    }
+    body.theme-angel .theme-text-accent { color: #c084fc; }
+    body.theme-angel .theme-bg-accent { background-color: #c084fc; color: #000000; }
+    body.theme-angel .theme-border-accent { border-color: #c084fc; }
+    body.theme-angel .hero-headline { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 600; }
+
+    /* BALLET CORE THEME */
+    body.theme-ballet {
+      --accent: #f472b6;
+      --accent-glow: rgba(244, 114, 182, 0.25);
+      --bg-gradient: radial-gradient(circle at 50% 20%, #4c0519 0%, #090a0f 70%);
+    }
+    body.theme-ballet .theme-text-accent { color: #f472b6; }
+    body.theme-ballet .theme-bg-accent { background-color: #f472b6; color: #000000; }
+    body.theme-ballet .theme-border-accent { border-color: #f472b6; }
+    body.theme-ballet .hero-headline { font-family: 'Alex Brush', cursive; font-size: 4rem; line-height: 1.1; }
+
+    .hero-bg-canvas {
+      background: var(--bg-gradient);
+      transition: background 0.7s ease;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090a0f;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+
+    /* Interactive Phone Mockup Container */
+    .phone-stage {
+      perspective: 1000px;
+    }
+    .phone-body {
+      transform-style: preserve-3d;
+      transition: transform 0.5s ease;
+    }
+    .phone-stage:hover .phone-body {
+      transform: rotateY(-12deg) rotateX(6deg) scale(1.02);
+    }
+  </style>
+</head>
+<body class="theme-ballet antialiased selection:bg-pink-500 selection:text-white">
+
+  <!-- ==========================================
+       1. TOP ANNOUNCEMENT MARQUEE & GNB
+  =========================================== -->
+  <div class="bg-black/80 border-b border-white/10 text-xs py-2 overflow-hidden whitespace-nowrap z-50 relative backdrop-blur-md">
+    <div class="inline-flex animate-marquee space-x-12 font-medium tracking-wide">
+      <span>✨ 5만원 이상 구매 시 무료 배송 & 커스텀 스트랩 증정</span>
+      <span>👾 DOT-CORE NEW ARRIVALS DROP NOW</span>
+      <span>👼 ANGELCORE CRYSTAL COLLECTION AVAILABLE</span>
+      <span>🎀 BALLETCORE SILK RIBBON CASE LIMITED EDITION</span>
+      <span>✨ 5만원 이상 구매 시 무료 배송 & 커스텀 스트랩 증정</span>
+      <span>👾 DOT-CORE NEW ARRIVALS DROP NOW</span>
+      <span>👼 ANGELCORE CRYSTAL COLLECTION AVAILABLE</span>
+      <span>🎀 BALLETCORE SILK RIBBON CASE LIMITED EDITION</span>
+    </div>
+  </div>
+
+  <!-- Main Navigation Bar -->
+  <header class="sticky top-0 z-40 bg-black/60 backdrop-blur-xl border-b border-white/10 transition-colors">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Brand Logo -->
+      <a href="#" class="flex items-center gap-2 group">
+        <div class="w-9 h-9 rounded-xl theme-bg-accent flex items-center justify-center font-black text-black text-lg tracking-tighter transition-all group-hover:scale-105 shadow-lg">
+          C
+        </div>
+        <span class="font-black text-xl tracking-wider text-white group-hover:opacity-90 transition-opacity">
+          CORE<span class="theme-text-accent transition-colors">_CASE</span>
+        </span>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="hidden md:flex items-center space-x-8 text-sm font-semibold tracking-wide">
+        <a href="#hero" class="text-white hover:text-gray-300 transition-colors">HOME</a>
+        <a href="#collections" class="text-gray-300 hover:text-white transition-colors flex items-center gap-1">
+          COLLECTIONS <i data-lucide="chevron-down" class="w-4 h-4 opacity-70"></i>
+        </a>
+        <a href="#studio" class="theme-text-accent flex items-center gap-1.5 transition-colors">
+          <i data-lucide="sparkles" class="w-4 h-4 animate-spin" style="animation-duration: 6s;"></i> CUSTOM STUDIO
+        </a>
+        <a href="#bento" class="text-gray-300 hover:text-white transition-colors">FEATURES</a>
+        <a href="#pricing" class="text-gray-300 hover:text-white transition-colors">PLANS</a>
+        <a href="#lookbook" class="text-gray-300 hover:text-white transition-colors">LOOKBOOK</a>
+      </nav>
+
+      <!-- Action Icons -->
+      <div class="flex items-center gap-4">
+        <button class="p-2 text-gray-300 hover:text-white rounded-full hover:bg-white/5 transition-colors" title="Search">
+          <i data-lucide="search" class="w-5 h-5"></i>
+        </button>
+        <button class="p-2 text-gray-300 hover:text-white rounded-full hover:bg-white/5 transition-colors hidden sm:block" title="Wishlist">
+          <i data-lucide="heart" class="w-5 h-5"></i>
+        </button>
+        <!-- Cart Button with Counter -->
+        <button onclick="toggleCartDrawer()" class="relative p-2 text-white bg-white/10 hover:bg-white/20 rounded-xl transition-all flex items-center gap-2 px-3 border border-white/10">
+          <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+          <span class="text-xs font-bold" id="cart-count">2</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       2. HERO SECTION WITH CORE SWITCHER
+  =========================================== -->
+  <section id="hero" class="relative min-h-[90vh] flex items-center pt-8 pb-16 overflow-hidden hero-bg-canvas">
+    <!-- Ambient Background Lighting -->
+    <div class="absolute inset-0 pointer-events-none">
+      <div id="glow-1" class="absolute top-1/4 left-1/4 w-96 h-96 bg-pink-500/20 rounded-full blur-[120px] animate-pulseGlow"></div>
+      <div id="glow-2" class="absolute bottom-10 right-1/4 w-96 h-96 bg-purple-500/20 rounded-full blur-[120px] animate-pulseGlow" style="animation-delay: 2s;"></div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
+      
+      <!-- Core Switcher Controls -->
+      <div class="flex justify-center mb-10">
+        <div class="glass-panel p-1.5 rounded-2xl flex gap-2 border border-white/15 shadow-2xl">
+          <button onclick="setTheme('dot')" id="tab-dot" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 flex items-center gap-2 text-gray-400 hover:text-white">
+            <span>👾</span> DOT-CORE
+          </button>
+          <button onclick="setTheme('angel')" id="tab-angel" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 flex items-center gap-2 text-gray-400 hover:text-white">
+            <span>👼</span> ANGELCORE
+          </button>
+          <button onclick="setTheme('ballet')" id="tab-ballet" class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 flex items-center gap-2 text-white theme-bg-accent shadow-lg">
+            <span>🎀</span> BALLETCORE
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Left Hero Copy -->
+        <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+          
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full glass-panel text-xs font-semibold tracking-wider border border-white/10">
+            <span class="w-2 h-2 rounded-full theme-bg-accent animate-ping"></span>
+            <span id="core-badge-text" class="uppercase tracking-widest text-gray-200">2026 Balletcore Edition</span>
+          </div>
+
+          <h1 id="hero-title" class="hero-headline text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-none min-h-[140px] flex items-center justify-center lg:justify-start">
+            Graceful Ribbon & Satin Romance
+          </h1>
+
+          <p id="hero-subtitle" class="text-base sm:text-lg text-gray-300 max-w-2xl mx-auto lg:mx-0 font-normal leading-relaxed">
+            실크 리본, 펄 진주 폰스트랩, 파스텔 범퍼 케이스의 러블리한 조합. 발레코어 감성으로 휴대폰을 당신만의 예술작품으로 다듬어보세요.
+          </p>
+
+          <!-- Action CTA Group -->
+          <div class="pt-4 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+            <a href="#studio" class="w-full sm:w-auto px-8 py-4 rounded-xl font-extrabold text-sm tracking-wider uppercase transition-all transform hover:-translate-y-1 shadow-2xl theme-bg-accent text-black flex items-center justify-center gap-2 group">
+              <span>나만의 코어 케이스 커스텀하기</span>
+              <i data-lucide="arrow-right" class="w-4 h-4 transition-transform group-hover:translate-x-1"></i>
+            </a>
+            <a href="#collections" class="w-full sm:w-auto px-8 py-4 rounded-xl font-bold text-sm tracking-wider uppercase glass-panel hover:bg-white/10 text-white transition-all border border-white/20 text-center">
+              컬렉션 둘러보기
+            </a>
+          </div>
+
+          <!-- Trust Badges -->
+          <div class="pt-8 border-t border-white/10 grid grid-cols-3 gap-4 max-w-lg mx-auto lg:mx-0 text-left">
+            <div>
+              <div class="text-xl font-black text-white">4.9 / 5.0</div>
+              <div class="text-xs text-gray-400">12,400+ 고객 후기</div>
+            </div>
+            <div>
+              <div class="text-xl font-black text-white">2.5m</div>
+              <div class="text-xs text-gray-400">미군 밀스펙 낙하 보호</div>
+            </div>
+            <div>
+              <div class="text-xl font-black text-white">100%</div>
+              <div class="text-xs text-gray-400">친환경 Recycled 소재</div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Hero Stage (3D Case Display) -->
+        <div class="lg:col-span-5 flex justify-center phone-stage">
+          <div class="relative w-72 sm:w-80 h-[500px] phone-body flex items-center justify-center">
+            
+            <!-- Floating Background Elements (Dynamic Core Assets) -->
+            <div id="float-asset-1" class="absolute -top-6 -left-8 w-20 h-20 rounded-2xl glass-panel p-3 animate-float flex items-center justify-center text-3xl shadow-2xl z-20 border border-white/20">
+              🎀
+            </div>
+            <div id="float-asset-2" class="absolute bottom-10 -right-8 w-24 h-24 rounded-2xl glass-panel p-3 animate-floatSlow flex items-center justify-center text-4xl shadow-2xl z-20 border border-white/20">
+              🩰
+            </div>
+
+            <!-- Phone Frame -->
+            <div id="hero-phone-case" class="w-full h-full rounded-[48px] p-4 bg-gradient-to-b from-pink-300/30 to-purple-600/30 border-4 border-pink-400/40 shadow-2xl backdrop-blur-md relative overflow-hidden flex flex-col justify-between transition-all duration-500">
+              
+              <!-- Camera Bump Mock -->
+              <div class="w-28 h-28 bg-black/60 rounded-[28px] p-3 border border-white/20 grid grid-cols-2 gap-2 shadow-inner">
+                <div class="w-9 h-9 rounded-full bg-slate-900 border-2 border-gray-700 flex items-center justify-center">
+                  <div class="w-4 h-4 rounded-full bg-blue-900/60 border border-blue-400/40"></div>
+                </div>
+                <div class="w-9 h-9 rounded-full bg-slate-900 border-2 border-gray-700 flex items-center justify-center">
+                  <div class="w-4 h-4 rounded-full bg-blue-900/60 border border-blue-400/40"></div>
+                </div>
+                <div class="w-9 h-9 rounded-full bg-slate-900 border-2 border-gray-700 flex items-center justify-center">
+                  <div class="w-4 h-4 rounded-full bg-blue-900/60 border border-blue-400/40"></div>
+                </div>
+                <div class="w-9 h-9 rounded-full bg-slate-800 border border-gray-600 flex items-center justify-center">
+                  <div class="w-2 h-2 rounded-full bg-yellow-200"></div>
+                </div>
+              </div>
+
+              <!-- Case Graphic Pattern -->
+              <div class="my-auto text-center space-y-2 py-6">
+                <div id="hero-case-icon" class="text-6xl drop-shadow-xl transition-transform duration-300 transform hover:scale-110">
+                  🎗️
+                </div>
+                <div id="hero-case-text" class="font-serif italic text-2xl font-bold text-white tracking-widest drop-shadow-md">
+                  Ballet & Silk
+                </div>
+                <div class="text-xs uppercase tracking-widest text-pink-200/80 font-semibold">
+                  Magsafe Protected
+                </div>
+              </div>
+
+              <!-- Bottom MagSafe Ring Graphic -->
+              <div class="mx-auto w-24 h-24 rounded-full border-2 border-dashed border-white/30 flex items-center justify-center">
+                <div class="w-4 h-8 border-2 border-white/40 rounded-sm"></div>
+              </div>
+
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================
+       3. CORE COLLECTIONS SHOWCASE (GRID/CAROUSEL)
+  =========================================== -->
+  <section id="collections" class="py-24 bg-black/40 border-t border-white/10 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-16">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest theme-text-accent">Curated Aesthetics</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight mt-1">3가지 에스테틱 컬렉션</h2>
+        </div>
+        <p class="text-gray-400 text-sm max-w-md mt-4 md:mt-0">
+          당신의 독보적인 취향을 대변하는 세 가지 핵심 콘셉트의 케이스와 액세서리를 만나보세요.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- CARD 1: DOT-CORE -->
+        <div class="glass-panel glass-panel-hover rounded-3xl p-8 border border-white/10 flex flex-col justify-between relative overflow-hidden group">
+          <div class="absolute -top-12 -right-12 w-40 h-40 bg-cyan-500/10 rounded-full blur-2xl group-hover:bg-cyan-500/20 transition-all"></div>
+          
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="px-3 py-1 rounded-full text-xs font-black bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 font-pixel">
+                👾 DOT-CORE
+              </span>
+              <span class="text-2xl">⚡</span>
+            </div>
+
+            <!-- Card Visual -->
+            <div class="h-52 bg-slate-900/80 rounded-2xl border border-cyan-500/20 mb-6 flex items-center justify-center relative overflow-hidden">
+              <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#00ffcc_1px,transparent_1px)] [background-size:12px_12px]"></div>
+              <div class="text-center z-10">
+                <div class="text-6xl mb-2 animate-bounce">👾</div>
+                <span class="font-pixel text-xs text-cyan-300">8-BIT RETRO VIBE</span>
+              </div>
+            </div>
+
+            <h3 class="text-2xl font-bold text-white mb-2 font-pixel text-sm leading-relaxed">Y2K Retro Digital Pixel</h3>
+            <p class="text-gray-400 text-xs leading-relaxed mb-6">
+              8비트 레트로 게임 감성과 픽셀 비즈 스트랩의 만남. 키치하면서도 유니크한 픽셀 그래픽 디자인.
+            </p>
+          </div>
+
+          <button onclick="setTheme('dot'); location.href='#hero';" class="w-full py-3 rounded-xl border border-cyan-500/40 text-cyan-300 text-xs font-bold hover:bg-cyan-500 hover:text-black transition-all">
+            DOT-CORE 살펴보기 ➔
+          </button>
+        </div>
+
+        <!-- CARD 2: ANGELCORE -->
+        <div class="glass-panel glass-panel-hover rounded-3xl p-8 border border-white/10 flex flex-col justify-between relative overflow-hidden group">
+          <div class="absolute -top-12 -right-12 w-40 h-40 bg-purple-500/10 rounded-full blur-2xl group-hover:bg-purple-500/20 transition-all"></div>
+          
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/20 text-purple-300 border border-purple-500/30">
+                👼 ANGELCORE
+              </span>
+              <span class="text-2xl">✨</span>
+            </div>
+
+            <!-- Card Visual -->
+            <div class="h-52 bg-gradient-to-b from-indigo-950/40 to-purple-950/40 rounded-2xl border border-purple-500/20 mb-6 flex items-center justify-center relative overflow-hidden">
+              <div class="text-center z-10">
+                <div class="text-6xl mb-2">🕊️</div>
+                <span class="font-serif italic text-sm text-purple-200">Heavenly & Ethereal Glow</span>
+              </div>
+            </div>
+
+            <h3 class="text-2xl font-bold text-white mb-2 font-serif italic">Ethereal Wings & Pearl Beam</h3>
+            <p class="text-gray-400 text-xs leading-relaxed mb-6">
+              은은하게 빛나는 오로라 펄 미러와 성스러운 천사 날개, 큐빅 크리스탈 펜던트의 신비로운 몽환 감성.
+            </p>
+          </div>
+
+          <button onclick="setTheme('angel'); location.href='#hero';" class="w-full py-3 rounded-xl border border-purple-500/40 text-purple-300 text-xs font-bold hover:bg-purple-500 hover:text-black transition-all">
+            ANGELCORE 살펴보기 ➔
+          </button>
+        </div>
+
+        <!-- CARD 3: BALLETCORE -->
+        <div class="glass-panel glass-panel-hover rounded-3xl p-8 border border-white/10 flex flex-col justify-between relative overflow-hidden group">
+          <div class="absolute -top-12 -right-12 w-40 h-40 bg-pink-500/10 rounded-full blur-2xl group-hover:bg-pink-500/20 transition-all"></div>
+          
+          <div>
+            <div class="flex items-center justify-between mb-6">
+              <span class="px-3 py-1 rounded-full text-xs font-bold bg-pink-500/20 text-pink-300 border border-pink-500/30">
+                🎀 BALLETCORE
+              </span>
+              <span class="text-2xl">🩰</span>
+            </div>
+
+            <!-- Card Visual -->
+            <div class="h-52 bg-gradient-to-b from-pink-950/40 to-rose-950/40 rounded-2xl border border-pink-500/20 mb-6 flex items-center justify-center relative overflow-hidden">
+              <div class="text-center z-10">
+                <div class="text-6xl mb-2">🩰</div>
+                <span class="font-script text-xl text-pink-200">Satin & Ribbon Touch</span>
+              </div>
+            </div>
+
+            <h3 class="text-2xl font-bold text-white mb-2 font-script text-3xl">Graceful Satin Ribbon</h3>
+            <p class="text-gray-400 text-xs leading-relaxed mb-6">
+              부드러운 파스텔 핑크 범퍼와 레이스 자수 패턴, 실크 리본 폰스트랩의 우아하고 페미닌한 실루엣.
+            </p>
+          </div>
+
+          <button onclick="setTheme('ballet'); location.href='#hero';" class="w-full py-3 rounded-xl border border-pink-500/40 text-pink-300 text-xs font-bold hover:bg-pink-500 hover:text-black transition-all">
+            BALLETCORE 살펴보기 ➔
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================
+       4. INTERACTIVE CUSTOM STUDIO WIDGET
+  =========================================== -->
+  <section id="studio" class="py-24 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-3xl mx-auto mb-16">
+        <span class="text-xs font-bold uppercase tracking-widest theme-text-accent px-3 py-1 rounded-full glass-panel border border-white/10">
+          Make It Yours
+        </span>
+        <h2 class="text-4xl sm:text-5xl font-black text-white tracking-tight mt-4">나만의 커스텀 케이스 스튜디오</h2>
+        <p class="text-gray-400 text-sm mt-3">
+          원하는 범퍼 색상을 고르고, 이니셜과 에스테틱 파츠 스티커를 직접 배치해 커스텀 케이스를 완성해보세요.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center glass-panel p-6 sm:p-10 rounded-3xl border border-white/10 shadow-2xl">
+        
+        <!-- Interactive Preview Box (Left) -->
+        <div class="lg:col-span-5 flex flex-col items-center justify-center p-6 bg-slate-950/80 rounded-2xl border border-white/10 min-h-[460px] relative">
+          
+          <div class="text-xs text-gray-400 mb-4 font-mono tracking-widest uppercase">Live 3D Preview</div>
+          
+          <!-- Custom Case Screen -->
+          <div id="builder-case-body" class="w-64 h-[380px] rounded-[38px] p-3 bg-slate-900 border-4 border-gray-400 shadow-2xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden">
+            
+            <!-- Camera Cutout -->
+            <div class="w-20 h-20 bg-black/80 rounded-[20px] p-2 border border-white/20 grid grid-cols-2 gap-1.5 shadow-inner">
+              <div class="w-7 h-7 rounded-full bg-slate-800 border border-gray-600"></div>
+              <div class="w-7 h-7 rounded-full bg-slate-800 border border-gray-600"></div>
+              <div class="w-7 h-7 rounded-full bg-slate-800 border border-gray-600"></div>
+              <div class="w-3 h-3 rounded-full bg-yellow-200 self-center justify-self-center"></div>
+            </div>
+
+            <!-- Custom Text Display -->
+            <div class="my-auto text-center px-4 space-y-3 z-10">
+              <div id="builder-charm-icon" class="text-5xl drop-shadow-lg transition-transform hover:scale-125">
+                🎀
+              </div>
+              <div id="builder-text-output" class="text-xl font-bold text-white tracking-wider break-all font-sans">
+                YOUR NAME
+              </div>
+            </div>
+
+            <!-- Bottom MagSafe ring -->
+            <div class="mx-auto w-16 h-16 rounded-full border-2 border-dashed border-white/30 flex items-center justify-center">
+              <div class="w-3 h-6 border border-white/40 rounded-sm"></div>
+            </div>
+
+          </div>
+
+          <div class="mt-4 text-xs text-gray-400">지원 기종: iPhone 16 Pro / Galaxy S25 Ultra</div>
+        </div>
+
+        <!-- Customization Controls (Right) -->
+        <div class="lg:col-span-7 space-y-6">
+          
+          <!-- 1. Bumper Color Choice -->
+          <div>
+            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-3">1. 범퍼 컬러 선택</label>
+            <div class="flex gap-3">
+              <button onclick="changeBumper('clear')" class="flex-1 py-3 rounded-xl border border-white/20 glass-panel hover:bg-white/10 text-xs font-bold text-white flex items-center justify-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-white/20 border border-white"></span> Clear
+              </button>
+              <button onclick="changeBumper('pink')" class="flex-1 py-3 rounded-xl border border-pink-500/40 glass-panel hover:bg-pink-500/20 text-xs font-bold text-pink-300 flex items-center justify-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-pink-400"></span> Satin Pink
+              </button>
+              <button onclick="changeBumper('silver')" class="flex-1 py-3 rounded-xl border border-slate-400/40 glass-panel hover:bg-slate-400/20 text-xs font-bold text-slate-200 flex items-center justify-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-gray-300"></span> Mirror Silver
+              </button>
+              <button onclick="changeBumper('black')" class="flex-1 py-3 rounded-xl border border-slate-700 glass-panel hover:bg-black text-xs font-bold text-gray-300 flex items-center justify-center gap-2">
+                <span class="w-4 h-4 rounded-full bg-black border border-gray-600"></span> Cyber Black
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. Text Input & Font Styling -->
+          <div>
+            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-3">2. 이니셜 / 커스텀 텍스트 입력</label>
+            <input type="text" id="builder-input-text" oninput="updateCustomText(this.value)" placeholder="영문 문구 입력 (예: SOPHIA)" maxlength="12" class="w-full bg-slate-900 border border-white/15 rounded-xl px-4 py-3 text-white text-sm focus:outline-none focus:border-pink-500 transition-colors">
+            
+            <!-- Font Style Selectors -->
+            <div class="flex gap-3 mt-3">
+              <button onclick="changeFont('sans')" class="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-bold text-white hover:bg-white/10">Sans Bold</button>
+              <button onclick="changeFont('serif')" class="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-serif italic text-white hover:bg-white/10">Serif Grace</button>
+              <button onclick="changeFont('pixel')" class="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-pixel text-white hover:bg-white/10">Pixel 8-bit</button>
+              <button onclick="changeFont('script')" class="px-4 py-2 rounded-lg bg-white/5 border border-white/10 text-xs font-script text-white hover:bg-white/10">Script Ribbon</button>
+            </div>
+          </div>
+
+          <!-- 3. Charm Sticker Toggle -->
+          <div>
+            <label class="block text-xs font-bold text-gray-300 uppercase tracking-wider mb-3">3. 에스테틱 charm 파츠 선택</label>
+            <div class="grid grid-cols-4 gap-3">
+              <button onclick="changeCharm('🎀')" class="py-3 rounded-xl bg-white/5 border border-white/10 text-2xl hover:bg-white/15">🎀</button>
+              <button onclick="changeCharm('🕊️')" class="py-3 rounded-xl bg-white/5 border border-white/10 text-2xl hover:bg-white/15">🕊️</button>
+              <button onclick="changeCharm('👾')" class="py-3 rounded-xl bg-white/5 border border-white/10 text-2xl hover:bg-white/15">👾</button>
+              <button onclick="changeCharm('💎')" class="py-3 rounded-xl bg-white/5 border border-white/10 text-2xl hover:bg-white/15">💎</button>
+            </div>
+          </div>
+
+          <!-- Add to Cart CTA -->
+          <div class="pt-4 flex items-center justify-between border-t border-white/10">
+            <div>
+              <div class="text-xs text-gray-400">커스텀 케이스 예상가</div>
+              <div class="text-2xl font-black text-white">₩65,000</div>
+            </div>
+            <button onclick="addToCartFromStudio()" class="px-8 py-4 rounded-xl theme-bg-accent text-black font-extrabold text-sm uppercase tracking-wider hover:opacity-90 transition-opacity flex items-center gap-2 shadow-lg">
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+              커스텀 디자인 장바구니 담기
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================
+       5. BENTO GRID LAYOUT SECTION
+  =========================================== -->
+  <section id="bento" class="py-24 bg-black/50 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-2xl mx-auto mb-16">
+        <span class="text-xs font-bold uppercase tracking-widest theme-text-accent">Engineered Excellence</span>
+        <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight mt-1">왜 CORE_CASE인가요?</h2>
+      </div>
+
+      <!-- Bento Grid Box -->
+      <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        
+        <!-- Bento 1: Impact Drop Protection -->
+        <div class="md:col-span-2 glass-panel glass-panel-hover p-8 rounded-3xl border border-white/10 flex flex-col justify-between relative overflow-hidden group">
+          <div class="absolute right-0 bottom-0 translate-x-10 translate-y-10 w-64 h-64 bg-blue-500/10 rounded-full blur-3xl group-hover:bg-blue-500/20 transition-all"></div>
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-blue-500/20 text-blue-400 flex items-center justify-center mb-6">
+              <i data-lucide="shield-check" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-white mb-2">2.5m MIL-SPEC 낙하 보호</h3>
+            <p class="text-gray-400 text-sm leading-relaxed max-w-md">
+              독자 개발한 Eco-Impact™ 범퍼 몰딩이 낙하 충격을 95% 이상 흡수합니다. 아름다움 속에 가장 강력한 기술력을 담았습니다.
+            </p>
+          </div>
+          <div class="mt-8 pt-4 border-t border-white/10 flex items-center gap-4 text-xs font-bold text-gray-300">
+            <span>✓ 4각 코너 에어쿠션</span>
+            <span>✓ 스크래치 방지 코팅</span>
+          </div>
+        </div>
+
+        <!-- Bento 2: MagSafe Wireless -->
+        <div class="glass-panel glass-panel-hover p-8 rounded-3xl border border-white/10 flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-400 flex items-center justify-center mb-6">
+              <i data-lucide="zap" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">MagSafe 강력 호환</h3>
+            <p class="text-gray-400 text-xs leading-relaxed">
+              N52 네오디뮴 자석링 내장으로 고속 무선 충전기 및 카드지갑 완벽 밀착.
+            </p>
+          </div>
+          <span class="text-xs font-bold theme-text-accent mt-6">STRONG MAGNETIC ⚡</span>
+        </div>
+
+        <!-- Bento 3: Eco Recycled -->
+        <div class="glass-panel glass-panel-hover p-8 rounded-3xl border border-white/10 flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-6">
+              <i data-lucide="leaf" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">100% 지속가능 소재</h3>
+            <p class="text-gray-400 text-xs leading-relaxed">
+              버려진 휴대폰 케이스와 재활용 플라스틱 피펠렛으로 제작된 업사이클링 제품.
+            </p>
+          </div>
+          <span class="text-xs font-bold text-emerald-400 mt-6">ZERO WASTE INITIATIVE 🌿</span>
+        </div>
+
+        <!-- Bento 4: Custom Charm Loop -->
+        <div class="glass-panel glass-panel-hover p-8 rounded-3xl border border-white/10 flex flex-col justify-between">
+          <div>
+            <div class="w-12 h-12 rounded-2xl bg-pink-500/20 text-pink-400 flex items-center justify-center mb-6">
+              <i data-lucide="sparkles" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">듀얼 랩 참 홀더</h3>
+            <p class="text-gray-400 text-xs leading-relaxed">
+              키링과 스트랩을 동시에 레이어드할 수 있는 강화 스트랩 홀 소켓 내장.
+            </p>
+          </div>
+          <span class="text-xs font-bold text-pink-400 mt-6">KEYRING READY 🎀</span>
+        </div>
+
+        <!-- Bento 5: Artist Limited Drop -->
+        <div class="md:col-span-3 glass-panel glass-panel-hover p-8 rounded-3xl border border-white/10 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div class="space-y-2">
+            <span class="px-2.5 py-1 rounded bg-yellow-500/20 text-yellow-300 text-[10px] font-black tracking-widest uppercase">
+              Limited Artist Drop
+            </span>
+            <h3 class="text-2xl font-bold text-white">글로벌 아티스트 콜라보레이션 드롭</h3>
+            <p class="text-gray-400 text-xs max-w-lg">
+              매달 새로운 도트/엔젤/발레코어 그래픽 아티스트와의 한정판 에디션 케이스가 공개됩니다.
+            </p>
+          </div>
+          <button class="px-6 py-3 rounded-xl bg-white text-black font-extrabold text-xs uppercase tracking-wider hover:bg-gray-200 transition-colors whitespace-nowrap">
+            드롭 알림 신청하기
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================
+       6. INTERACTIVE PRICING & TIER MATRIX
+  =========================================== -->
+  <section id="pricing" class="py-24 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <span class="text-xs font-bold uppercase tracking-widest theme-text-accent">Pricing & Bundles</span>
+        <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight mt-1">에스테틱 컬렉션 패키지 선택</h2>
+        
+        <!-- Toggle Switch: Single vs Bundle -->
+        <div class="mt-8 inline-flex items-center p-1.5 rounded-2xl glass-panel border border-white/10">
+          <button id="plan-toggle-single" onclick="togglePlanType('single')" class="px-6 py-2.5 rounded-xl text-xs font-bold text-white theme-bg-accent transition-all">
+            단품 케이스
+          </button>
+          <button id="plan-toggle-bundle" onclick="togglePlanType('bundle')" class="px-6 py-2.5 rounded-xl text-xs font-bold text-gray-400 hover:text-white transition-all flex items-center gap-1.5">
+            풀 패키지 번들 <span class="bg-pink-500 text-white text-[10px] px-2 py-0.5 rounded-full font-black">SAVE 20%</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pricing Tier Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+        
+        <!-- Tier 1: Essential Edition -->
+        <div class="glass-panel p-8 rounded-3xl border border-white/10 flex flex-col justify-between hover:border-white/30 transition-all">
+          <div>
+            <h3 class="text-xl font-bold text-white">Essential Core Edition</h3>
+            <p class="text-gray-400 text-xs mt-1">기본에 충실한 초슬림 케이스</p>
+            <div class="my-6">
+              <span class="text-4xl font-black text-white price-display" data-single="₩49,000" data-bundle="₩69,000">₩49,000</span>
+              <span class="text-gray-400 text-xs"> / set</span>
+            </div>
+            <ul class="space-y-3 text-xs text-gray-300 border-t border-white/10 pt-6">
+              <li class="flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> 슬림 에센셜 케이스 1종
+              </li>
+              <li class="flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> 기본 범퍼 보호
+              </li>
+              <li class="flex items-center gap-2 text-gray-500">
+                <i data-lucide="x" class="w-4 h-4"></i> MagSafe 자석 부착 미지원
+              </li>
+              <li class="flex items-center gap-2 text-gray-500">
+                <i data-lucide="x" class="w-4 h-4"></i> 커스텀 스트랩 비포함
+              </li>
+            </ul>
+          </div>
+          <button onclick="selectPlan('Essential Edition')" class="mt-8 w-full py-3.5 rounded-xl glass-panel border border-white/20 text-white text-xs font-bold hover:bg-white/10 transition-colors">
+            Essential 선택하기
+          </button>
+        </div>
+
+        <!-- Tier 2: Impact Armor Edition (Featured) -->
+        <div class="glass-panel p-8 rounded-3xl border-2 theme-border-accent flex flex-col justify-between relative shadow-2xl scale-105 z-10">
+          <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full theme-bg-accent text-black font-black text-[10px] tracking-widest uppercase shadow-md">
+            MOST POPULAR CHOICE
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-white">Impact Armor Edition</h3>
+            <p class="text-gray-400 text-xs mt-1">충격 보호와 MagSafe 완벽 지원</p>
+            <div class="my-6">
+              <span class="text-4xl font-black text-white price-display" data-single="₩65,000" data-bundle="₩85,000">₩65,000</span>
+              <span class="text-gray-400 text-xs"> / set</span>
+            </div>
+            <ul class="space-y-3 text-xs text-gray-300 border-t border-white/10 pt-6">
+              <li class="flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4 theme-text-accent"></i> 임팩트 강화 범퍼 케이스
+              </li>
+              <li class="flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4 theme-text-accent"></i> MagSafe 무선충전기 완벽 지원
+              </li>
+              <li class="flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4 theme-text-accent"></i> 커스텀 폰트 및 이니셜 각인
+              </li>
+              <li class="flex items-center gap-2 text-gray-500">
+                <i data-lucide="x" class="w-4 h-4"></i> 비즈/리본 키링 세트 미포함
+              </li>
+            </ul>
+          </div>
+          <button onclick="selectPlan('Impact Armor Edition')" class="mt-8 w-full py-3.5 rounded-xl theme-bg-accent text-black font-extrabold text-xs uppercase tracking-wider hover:opacity-90 transition-opacity">
+            Impact Armor 커스텀 시작
+          </button>
+        </div>
+
+        <!-- Tier 3: Ultra Aesthetic Bundle -->
+        <div class="glass-panel p-8 rounded-3xl border border-white/10 flex flex-col justify-between hover:border-white/30 transition-all">
+          <div>
+            <h3 class="text-xl font-bold text-white">Ultra Aesthetic Bundle</h3>
+            <p class="text-gray-400 text-xs mt-1">케이스 + 스트랩 + 그립톡 풀 패키지</p>
+            <div class="my-6">
+              <span class="text-4xl font-black text-white price-display" data-single="₩89,000" data-bundle="₩109,000">₩89,000</span>
+              <span class="text-gray-400 text-xs"> / full set</span>
+            </div>
+            <ul class="space-y-3 text-xs text-gray-300 border-t border-white/10 pt-6">
+              <li class="flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> 임팩트 범퍼 케이스 (MagSafe)
+              </li>
+              <li class="flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> 에스테틱 참 폰스트랩 / 비즈
+              </li>
+              <li class="flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> 아크릴 그립톡 & 에어팟 케이스
+              </li>
+              <li class="flex items-center gap-2">
+                <i data-lucide="check" class="w-4 h-4 text-emerald-400"></i> 강화유리 액정보호필름 증정
+              </li>
+            </ul>
+          </div>
+          <button onclick="selectPlan('Ultra Aesthetic Bundle')" class="mt-8 w-full py-3.5 rounded-xl glass-panel border border-white/20 text-white text-xs font-bold hover:bg-white/10 transition-colors">
+            풀 패키지 번들 구매
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================
+       7. LOOKBOOK & UGC GRID (#MY_CORE_STYLE)
+  =========================================== -->
+  <section id="lookbook" class="py-24 bg-black/40 border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-12">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-widest theme-text-accent">Community Style Feed</span>
+          <h2 class="text-3xl sm:text-4xl font-black text-white tracking-tight mt-1">#MY_CORE_STYLE</h2>
+        </div>
+        <p class="text-gray-400 text-sm mt-2 md:mt-0">
+          인스타그램 & 틱톡 크리에이터들의 실제 에스테틱 착용 피드를 확인해보세요.
+        </p>
+      </div>
+
+      <!-- UGC Photo Grid -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        
+        <!-- Tile 1 -->
+        <div class="relative group aspect-square rounded-2xl overflow-hidden glass-panel border border-white/10">
+          <div class="w-full h-full bg-gradient-to-br from-pink-900/40 to-purple-900/60 flex items-center justify-center text-5xl">
+            🩰
+          </div>
+          <div class="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-between text-xs">
+            <span class="font-bold text-pink-300">@ballet_lover_yu</span>
+            <div>
+              <p class="text-gray-200 mb-2">"리본 폰스트랩이랑 발레코어 케이스 조합 대만족 🎀"</p>
+              <span class="px-2 py-1 rounded bg-white/20 text-white font-bold">Shop Balletcore ➔</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tile 2 -->
+        <div class="relative group aspect-square rounded-2xl overflow-hidden glass-panel border border-white/10">
+          <div class="w-full h-full bg-gradient-to-br from-cyan-950/60 to-slate-900 flex items-center justify-center text-5xl">
+            👾
+          </div>
+          <div class="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-between text-xs">
+            <span class="font-bold text-cyan-300 font-pixel text-[10px]">@pixel_gamer_x</span>
+            <div>
+              <p class="text-gray-200 mb-2">"8비트 도트 케이스 실물이 진짜 미쳤음 레트로 최고"</p>
+              <span class="px-2 py-1 rounded bg-white/20 text-white font-bold">Shop Dot-core ➔</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tile 3 -->
+        <div class="relative group aspect-square rounded-2xl overflow-hidden glass-panel border border-white/10">
+          <div class="w-full h-full bg-gradient-to-br from-purple-900/50 to-indigo-950 flex items-center justify-center text-5xl">
+            🕊️
+          </div>
+          <div class="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-between text-xs">
+            <span class="font-bold text-purple-300">@angelic_glow_</span>
+            <div>
+              <p class="text-gray-200 mb-2">"오로라 펄 광채가 실물로 볼 때 영롱함 끝판왕✨"</p>
+              <span class="px-2 py-1 rounded bg-white/20 text-white font-bold">Shop Angelcore ➔</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tile 4 -->
+        <div class="relative group aspect-square rounded-2xl overflow-hidden glass-panel border border-white/10">
+          <div class="w-full h-full bg-gradient-to-br from-rose-950 to-pink-900/40 flex items-center justify-center text-5xl">
+            🎀
+          </div>
+          <div class="absolute inset-0 bg-black/80 opacity-0 group-hover:opacity-100 transition-opacity p-4 flex flex-col justify-between text-xs">
+            <span class="font-bold text-pink-300">@chaewon_style</span>
+            <div>
+              <p class="text-gray-200 mb-2">"이니셜 커스텀 폰트가 너무 귀여워요! 추천추천"</p>
+              <span class="px-2 py-1 rounded bg-white/20 text-white font-bold">Custom Studio ➔</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ==========================================
+       8. FOOTER & NEWSLETTER SIGNUP
+  =========================================== -->
+  <footer class="bg-black border-t border-white/10 pt-16 pb-12 text-gray-400 text-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
+        
+        <!-- Brand Info -->
+        <div class="space-y-4">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 rounded-lg theme-bg-accent flex items-center justify-center font-black text-black text-sm">C</div>
+            <span class="font-black text-lg text-white">CORE_CASE</span>
+          </div>
+          <p class="text-gray-400 text-xs leading-relaxed">
+            도트코어, 엔젤코어, 발레코어로 완성하는 나만의 프라이빗 커스텀 IT 액세서리 브랜드.
+          </p>
+          <div class="flex space-x-4 text-gray-300">
+            <a href="#" class="hover:text-white"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+            <a href="#" class="hover:text-white"><i data-lucide="youtube" class="w-5 h-5"></i></a>
+            <a href="#" class="hover:text-white"><i data-lucide="twitter" class="w-5 h-5"></i></a>
+          </div>
+        </div>
+
+        <!-- Quick Links -->
+        <div>
+          <h4 class="text-white font-bold text-sm mb-4">COLLECTIONS</h4>
+          <ul class="space-y-2.5">
+            <li><a href="#" onclick="setTheme('dot')" class="hover:text-white">👾 Dot-core (8-bit Pixel)</a></li>
+            <li><a href="#" onclick="setTheme('angel')" class="hover:text-white">👼 Angelcore (Ethereal)</a></li>
+            <li><a href="#" onclick="setTheme('ballet')" class="hover:text-white">🎀 Balletcore (Ribbon)</a></li>
+            <li><a href="#studio" class="hover:text-white">✨ Custom Case Studio</a></li>
+          </ul>
+        </div>
+
+        <!-- Customer Care -->
+        <div>
+          <h4 class="text-white font-bold text-sm mb-4">CUSTOMER CARE</h4>
+          <ul class="space-y-2.5">
+            <li>카카오톡 플러스친구: @CORE_CASE</li>
+            <li>운영시간: 평일 10:00 - 18:00</li>
+            <li><a href="#" class="hover:text-white">배송 & 반품 안내</a></li>
+            <li><a href="#" class="hover:text-white">1:1 커스텀 문의</a></li>
+          </ul>
+        </div>
+
+        <!-- Newsletter Signup -->
+        <div>
+          <h4 class="text-white font-bold text-sm mb-2">JOIN THE CORE CLUB</h4>
+          <p class="text-gray-400 text-xs mb-4">신규 컬렉션 한정 드롭 소식과 10% 할인 쿠폰을 받으세요.</p>
+          <form onsubmit="subscribeNewsletter(event)" class="space-y-2">
+            <input type="email" placeholder="이메일 주소를 입력하세요" required class="w-full bg-white/5 border border-white/10 rounded-xl px-3.5 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:border-pink-500">
+            <button type="submit" class="w-full py-2.5 rounded-xl theme-bg-accent text-black font-bold hover:opacity-90 transition-opacity">
+              구독하고 10% 쿠폰 받기
+            </button>
+          </form>
+        </div>
+
+      </div>
+
+      <!-- Bottom Copyright -->
+      <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-gray-500 text-[11px]">
+        <div>© 2026 CORE_CASE Inc. All rights reserved. Designed for Aesthetic Minds.</div>
+        <div class="flex space-x-6 mt-4 sm:mt-0">
+          <a href="#" class="hover:text-gray-400">이용약관</a>
+          <a href="#" class="hover:text-gray-400">개인정보처리방침</a>
+          <a href="#" class="hover:text-gray-400">사업자정보확인</a>
+        </div>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ==========================================
+       CART DRAWER SLIDE-OVER (NOTIFICATION)
+  =========================================== -->
+  <div id="cart-drawer" class="fixed inset-0 z-50 overflow-hidden hidden" aria-labelledby="slide-over-title" role="dialog" aria-modal="true">
+    <div class="absolute inset-0 bg-black/70 backdrop-blur-sm transition-opacity" onclick="toggleCartDrawer()"></div>
+
+    <div class="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-10">
+      <div class="pointer-events-auto w-screen max-w-md bg-slate-950 border-l border-white/10 p-6 flex flex-col justify-between">
+        
+        <div>
+          <div class="flex items-center justify-between pb-6 border-b border-white/10">
+            <h2 class="text-lg font-bold text-white flex items-center gap-2">
+              <i data-lucide="shopping-bag" class="w-5 h-5 theme-text-accent"></i> 장바구니
+            </h2>
+            <button onclick="toggleCartDrawer()" class="text-gray-400 hover:text-white">
+              <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+          </div>
+
+          <!-- Cart Items Container -->
+          <div id="cart-items-list" class="py-6 space-y-4">
+            
+            <!-- Dummy Cart Item 1 -->
+            <div class="flex gap-4 p-3 rounded-xl glass-panel border border-white/10">
+              <div class="w-16 h-16 rounded-lg bg-pink-950/40 border border-pink-500/30 flex items-center justify-center text-2xl">
+                🎀
+              </div>
+              <div class="flex-1 text-xs">
+                <div class="font-bold text-white">Balletcore Silk Ribbon Case</div>
+                <div class="text-gray-400 mt-0.5">iPhone 16 Pro / Satin Pink</div>
+                <div class="font-bold text-pink-300 mt-2">₩65,000</div>
+              </div>
+            </div>
+
+            <!-- Dummy Cart Item 2 -->
+            <div class="flex gap-4 p-3 rounded-xl glass-panel border border-white/10">
+              <div class="w-16 h-16 rounded-lg bg-cyan-950/40 border border-cyan-500/30 flex items-center justify-center text-2xl">
+                👾
+              </div>
+              <div class="flex-1 text-xs">
+                <div class="font-bold text-white">Dot-core 8-bit Pixel Charm Strap</div>
+                <div class="text-gray-400 mt-0.5">Pixel Beads Accessory</div>
+                <div class="font-bold text-cyan-300 mt-2">₩24,000</div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Cart Footer -->
+        <div class="border-t border-white/10 pt-6 space-y-4">
+          <div class="flex justify-between text-sm font-bold text-white">
+            <span>총 결제 예정 금액</span>
+            <span id="cart-total-price" class="text-xl theme-text-accent">₩89,000</span>
+          </div>
+          <button onclick="checkoutMock()" class="w-full py-4 rounded-xl theme-bg-accent text-black font-extrabold text-xs uppercase tracking-wider hover:opacity-90">
+            주문하기 (Checkout)
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Message Toast Notification -->
+  <div id="toast-msg" class="fixed bottom-6 right-6 z-50 glass-panel border border-white/20 px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none">
+    <i data-lucide="sparkles" class="w-5 h-5 theme-text-accent"></i>
+    <span id="toast-text" class="text-xs font-bold text-white">알림 메시지</span>
+  </div>
+
+
+  <!-- ==========================================
+       JAVASCRIPT INTERACTION LOGIC
+  =========================================== -->
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+
+    let currentTheme = 'ballet';
+    let cartCount = 2;
+
+    // 1. Dynamic Aesthetic Core Theme Switcher
+    function setTheme(theme) {
+      currentTheme = theme;
+      const body = document.body;
+      const tabDot = document.getElementById('tab-dot');
+      const tabAngel = document.getElementById('tab-angel');
+      const tabBallet = document.getElementById('tab-ballet');
+
+      const heroTitle = document.getElementById('hero-title');
+      const heroSubtitle = document.getElementById('hero-subtitle');
+      const badgeText = document.getElementById('hero-badge-text');
+      const heroPhoneCase = document.getElementById('hero-phone-case');
+      const heroCaseIcon = document.getElementById('hero-case-icon');
+      const heroCaseText = document.getElementById('hero-case-text');
+      const float1 = document.getElementById('float-asset-1');
+      const float2 = document.getElementById('float-asset-2');
+
+      // Reset Tab styles
+      [tabDot, tabAngel, tabBallet].forEach(tab => {
+        tab.className = "px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 flex items-center gap-2 text-gray-400 hover:text-white";
+      });
+
+      // Reset Body Theme Class
+      body.className = `theme-${theme} antialiased selection:bg-pink-500 selection:text-white`;
+
+      if (theme === 'dot') {
+        tabDot.className = "px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 flex items-center gap-2 text-black theme-bg-accent shadow-lg";
+        badgeText.innerText = "2026 Y2K DOT-CORE DROP";
+        heroTitle.innerHTML = "8-bit Retro Digital Vibe";
+        heroSubtitle.innerText = "레트로 픽셀 아트, 8-bit 하트 그래픽과 Y2K 네온 픽셀 비즈 스트랩의 위트 있는 레이어드 케이스.";
+        heroPhoneCase.className = "w-full h-full rounded-[48px] p-4 bg-gradient-to-b from-teal-950/60 to-slate-900 border-4 border-cyan-400/50 shadow-2xl backdrop-blur-md relative overflow-hidden flex flex-col justify-between transition-all duration-500";
+        heroCaseIcon.innerText = "👾";
+        heroCaseText.innerText = "PIXEL_CORE";
+        heroCaseText.className = "font-pixel text-lg font-bold text-cyan-300 tracking-wider drop-shadow-md";
+        float1.innerText = "👾";
+        float2.innerText = "🕹️";
+        showToast("👾 DOT-CORE 테마가 적용되었습니다!");
+      } 
+      else if (theme === 'angel') {
+        tabAngel.className = "px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 flex items-center gap-2 text-black theme-bg-accent shadow-lg";
+        badgeText.innerText = "2026 ANGELCORE COLLECTION";
+        heroTitle.innerHTML = "Heavenly Dreams & Ethereal Glow";
+        heroSubtitle.innerText = "은은한 오로라 펄 미러, 천사 날개 펜던트와 크리스탈 빔이 선사하는 성스럽고 신비로운 몽환 감성.";
+        heroPhoneCase.className = "w-full h-full rounded-[48px] p-4 bg-gradient-to-b from-indigo-950/60 to-purple-950/80 border-4 border-purple-400/50 shadow-2xl backdrop-blur-md relative overflow-hidden flex flex-col justify-between transition-all duration-500";
+        heroCaseIcon.innerText = "🕊️";
+        heroCaseText.innerText = "ANGELIC GLOW";
+        heroCaseText.className = "font-serif italic text-2xl font-bold text-purple-200 tracking-widest drop-shadow-md";
+        float1.innerText = "🕊️";
+        float2.innerText = "✨";
+        showToast("👼 ANGELCORE 테마가 적용되었습니다!");
+      } 
+      else if (theme === 'ballet') {
+        tabBallet.className = "px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm tracking-wide transition-all duration-300 flex items-center gap-2 text-black theme-bg-accent shadow-lg";
+        badgeText.innerText = "2026 BALLETCORE EDITION";
+        heroTitle.innerHTML = "Graceful Ribbon & Satin Romance";
+        heroSubtitle.innerText = "실크 리본, 펄 진주 폰스트랩, 파스텔 범퍼 케이스의 러블리한 조합. 발레코어 감성으로 휴대폰을 당신만의 예술작품으로 다듬어보세요.";
+        heroPhoneCase.className = "w-full h-full rounded-[48px] p-4 bg-gradient-to-b from-pink-300/30 to-purple-600/30 border-4 border-pink-400/40 shadow-2xl backdrop-blur-md relative overflow-hidden flex flex-col justify-between transition-all duration-500";
+        heroCaseIcon.innerText = "🎗️";
+        heroCaseText.innerText = "Ballet & Silk";
+        heroCaseText.className = "font-serif italic text-2xl font-bold text-white tracking-widest drop-shadow-md";
+        float1.innerText = "🎀";
+        float2.innerText = "🩰";
+        showToast("🎀 BALLETCORE 테마가 적용되었습니다!");
+      }
+
+      lucide.createIcons();
+    }
+
+    // 2. Custom Studio Interactive Widget Handlers
+    function changeBumper(color) {
+      const caseBody = document.getElementById('builder-case-body');
+      if (color === 'clear') {
+        caseBody.className = "w-64 h-[380px] rounded-[38px] p-3 bg-slate-900/60 border-4 border-white/60 shadow-2xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden backdrop-blur-md";
+      } else if (color === 'pink') {
+        caseBody.className = "w-64 h-[380px] rounded-[38px] p-3 bg-pink-950/70 border-4 border-pink-400 shadow-2xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden";
+      } else if (color === 'silver') {
+        caseBody.className = "w-64 h-[380px] rounded-[38px] p-3 bg-gradient-to-b from-slate-400/40 to-gray-700/60 border-4 border-slate-300 shadow-2xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden";
+      } else if (color === 'black') {
+        caseBody.className = "w-64 h-[380px] rounded-[38px] p-3 bg-black border-4 border-gray-700 shadow-2xl transition-all duration-300 flex flex-col justify-between relative overflow-hidden";
+      }
+      showToast(`범퍼 컬러가 변경되었습니다.`);
+    }
+
+    function updateCustomText(text) {
+      const output = document.getElementById('builder-text-output');
+      output.innerText = text.trim() ? text.toUpperCase() : "YOUR NAME";
+    }
+
+    function changeFont(fontFamily) {
+      const output = document.getElementById('builder-text-output');
+      output.className = `text-xl font-bold text-white tracking-wider break-all font-${fontFamily}`;
+      showToast(`폰트 스타일이 변경되었습니다.`);
+    }
+
+    function changeCharm(emoji) {
+      const charmIcon = document.getElementById('builder-charm-icon');
+      charmIcon.innerText = emoji;
+      showToast(`Charm 스티커 [ ${emoji} ] 선택됨`);
+    }
+
+    function addToCartFromStudio() {
+      const text = document.getElementById('builder-input-text').value || "CUSTOM";
+      cartCount++;
+      document.getElementById('cart-count').innerText = cartCount;
+
+      const itemsList = document.getElementById('cart-items-list');
+      const newItem = document.createElement('div');
+      newItem.className = "flex gap-4 p-3 rounded-xl glass-panel border border-white/10 animate-pulse";
+      newItem.innerHTML = `
+        <div class="w-16 h-16 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center text-2xl">
+          ✨
+        </div>
+        <div class="flex-1 text-xs">
+          <div class="font-bold text-white">Custom Core Case (${text})</div>
+          <div class="text-gray-400 mt-0.5">iPhone 16 Pro / Custom Engraved</div>
+          <div class="font-bold theme-text-accent mt-2">₩65,000</div>
+        </div>
+      `;
+      itemsList.appendChild(newItem);
+
+      showToast(`🎉 나만의 커스텀 케이스가 장바구니에 담겼습니다!`);
+      toggleCartDrawer();
+    }
+
+    // 3. Pricing Toggle Switcher (Single vs Bundle)
+    function togglePlanType(type) {
+      const btnSingle = document.getElementById('plan-toggle-single');
+      const btnBundle = document.getElementById('plan-toggle-bundle');
+      const priceDisplays = document.querySelectorAll('.price-display');
+
+      if (type === 'single') {
+        btnSingle.className = "px-6 py-2.5 rounded-xl text-xs font-bold text-white theme-bg-accent transition-all";
+        btnBundle.className = "px-6 py-2.5 rounded-xl text-xs font-bold text-gray-400 hover:text-white transition-all flex items-center gap-1.5";
+        priceDisplays.forEach(el => el.innerText = el.getAttribute('data-single'));
+      } else {
+        btnBundle.className = "px-6 py-2.5 rounded-xl text-xs font-bold text-black theme-bg-accent transition-all flex items-center gap-1.5";
+        btnSingle.className = "px-6 py-2.5 rounded-xl text-xs font-bold text-gray-400 hover:text-white transition-all";
+        priceDisplays.forEach(el => el.innerText = el.getAttribute('data-bundle'));
+      }
+    }
+
+    function selectPlan(planName) {
+      showToast(`[ ${planName} ] 요금제가 선택되었습니다.`);
+      toggleCartDrawer();
+    }
+
+    // 4. Cart Drawer Toggle
+    function toggleCartDrawer() {
+      const drawer = document.getElementById('cart-drawer');
+      drawer.classList.toggle('hidden');
+    }
+
+    function checkoutMock() {
+      alert("🎉 주문 결제 페이지로 이동합니다. (프로토타입 데모)");
+    }
+
+    // 5. Toast Notification Helper
+    function showToast(message) {
+      const toast = document.getElementById('toast-msg');
+      const toastText = document.getElementById('toast-text');
+      toastText.innerText = message;
+      toast.classList.remove('translate-y-20', 'opacity-0', 'pointer-events-none');
+      
+      setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0', 'pointer-events-none');
+      }, 3000);
+    }
+
+    function subscribeNewsletter(e) {
+      e.preventDefault();
+      showToast("💌 10% 할인 쿠폰이 이메일로 발송되었습니다!");
+      e.target.reset();
+    }
+  </script>
+</body>
+</html>

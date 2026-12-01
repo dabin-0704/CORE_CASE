@@ -1,0 +1,6 @@
+{
+  "name": "CORE_CASE — 에스테틱 폰케이스 & 액세서리 스토어",
+  "description": "도트코어, 엔젤코어, 발레코어 감성의 완제 디자인 폰케이스 및 프리미엄 테크 액세서리 셀렉트 스토어",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
