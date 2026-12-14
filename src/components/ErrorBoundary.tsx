@@ -22,26 +22,11 @@ export class ErrorBoundary extends Component<
     };
   }
 
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    let friendlyMessage =
-      '일시적인 오류가 발생했습니다. 새로고침 후 다시 시도해 주세요.';
-    try {
-      const parsed = JSON.parse(error.message);
-      if (parsed && typeof parsed.error === 'string') {
-        if (parsed.error.toLowerCase().includes('permission')) {
-          friendlyMessage =
-            '회원 권한 확인 중 문제가 발생했습니다. 로그인 상태를 확인한 뒤 다시 시도해 주세요.';
-        } else {
-          friendlyMessage =
-            '데이터 동기화 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.';
-        }
-      }
-    } catch {
-      // keep default friendly Korean message
-    }
+  static getDerivedStateFromError(): ErrorBoundaryState {
     return {
       hasError: true,
-      friendlyMessage,
+      friendlyMessage:
+        '일시적인 화면 오류가 발생했습니다. 새로고침 후 다시 시도해 주세요.',
     };
   }
 

@@ -1,7 +1,6 @@
 import React, { useMemo } from 'react';
 import { ShoppingBag, Heart, Search, X, Truck, ArrowRight, User as UserIcon } from 'lucide-react';
-import { CoreType, MemberProfile, Product } from '../types';
-import type { User } from '../firebase';
+import { CoreType, LocalUser, MemberProfile, Product } from '../types';
 import { matchesProductSearch } from '../utils/productSearch';
 
 interface NavbarProps {
@@ -19,7 +18,7 @@ interface NavbarProps {
   onNavigateSection: (sectionId: string) => void;
   products: Product[];
   onOpenProductDetail: (product: Product) => void;
-  user: User | null;
+  user: LocalUser | null;
   memberProfile: MemberProfile | null;
   onOpenAuth: (mode?: 'login' | 'signup' | 'account') => void;
 }

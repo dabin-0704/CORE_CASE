@@ -13,39 +13,39 @@ import {
   Smartphone,
   Edit3,
   ArrowRight,
-  Loader2,
+  Mail,
+  Lock,
 } from 'lucide-react';
 import { DEVICE_MODELS } from '../data/products';
-import { MemberOrderSummary, MemberProfile } from '../types';
-import type { User } from '../firebase';
+import { LocalUser, MemberOrderSummary, MemberProfile } from '../types';
 
 interface AuthModalProps {
   isOpen: boolean;
   initialMode?: 'login' | 'signup' | 'account';
   onClose: () => void;
-  user: User | null;
+  user: LocalUser | null;
   memberProfile: MemberProfile | null;
   orders: MemberOrderSummary[];
   wishlistCount: number;
   cartCount: number;
   appliedCouponCode: string;
-  onGoogleLogin: () => Promise<User>;
+  onLogin: (params: { email: string }) => void;
   onCompleteSignup: (params: {
-    user: User;
+    email: string;
     fullName: string;
     nickname: string;
     favoriteCore: 'dot' | 'angel' | 'ballet';
     preferredDevice: string;
     marketingConsent: boolean;
-  }) => Promise<void>;
+  }) => void;
   onUpdateProfile: (params: {
     fullName: string;
     nickname: string;
     favoriteCore: 'dot' | 'angel' | 'ballet';
     preferredDevice: string;
     marketingConsent: boolean;
-  }) => Promise<void>;
-  onLogout: () => Promise<void>;
+  }) => void;
+  onLogout: () => void;
   onApplyWelcomeCoupon: () => boolean;
   onTrackOrder: (orderNumber: string, email: string) => void;
 }
@@ -86,7 +86,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   wishlistCount,
   cartCount,
   appliedCouponCode,
-  onGoogleLogin,
+  onLogin,
   onCompleteSignup,
   onUpdateProfile,
   onLogout,
@@ -96,6 +96,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [tab, setTab] = useState<'login' | 'signup'>(
     initialMode === 'signup' ? 'signup' : 'login'
   );
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [nickname, setNickname] = useState('');
   const [fullName, setFullName] = useState('');
   const [favoriteCore, setFavoriteCore] = useState<'dot' | 'angel' | 'ballet'>(
@@ -108,7 +110,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [marketingConsent, setMarketingConsent] = useState(false);
 
   const [isEditingProfile, setIsEditingProfile] = useState(false);
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
 
@@ -117,12 +118,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setErrorMessage('');
     setSuccessMessage('');
     setIsEditingProfile(false);
-    if (user && !memberProfile) {
-      setTab('signup');
-      const fallbackName = user.displayName || '코어멤버';
-      setNickname((prev) => prev || fallbackName.slice(0, 20));
-      setFullName((prev) => prev || fallbackName.slice(0, 30));
-    } else if (memberProfile) {
+    setPassword('');
+    if (memberProfile) {
+      setEmail(memberProfile.email);
       setNickname(memberProfile.nickname);
       setFullName(memberProfile.fullName);
       setFavoriteCore(memberProfile.favoriteCore);
@@ -131,38 +129,45 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     } else {
       setTab(initialMode === 'signup' ? 'signup' : 'login');
     }
-  }, [isOpen, initialMode, user, memberProfile]);
+  }, [isOpen, initialMode, memberProfile]);
 
   if (!isOpen) return null;
 
-  const handleGoogleLoginClick = async () => {
-    setErrorMessage('');
-    setIsSubmitting(true);
-    try {
-      await onGoogleLogin();
-    } catch (err) {
-      const code =
-        typeof err === 'object' && err && 'code' in err
-          ? String((err as { code?: string }).code)
-          : '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-        setErrorMessage('로그인이 취소되었습니다. 다시 시도해 주세요.');
-      } else if (code === 'auth/popup-blocked') {
-        setErrorMessage('브라우저 팝업이 차단되었습니다. 팝업 허용 후 다시 시도해 주세요.');
-      } else {
-        setErrorMessage('Google 로그인 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.');
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleSignupSubmit = async (e: React.FormEvent) => {
+  const handleLoginSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
+    setSuccessMessage('');
 
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setErrorMessage('올바른 이메일 주소를 입력해 주세요.');
+      return;
+    }
+    if (!password) {
+      setErrorMessage('비밀번호를 입력해 주세요.');
+      return;
+    }
+
+    onLogin({ email: trimmedEmail });
+    setPassword('');
+  };
+
+  const handleSignupSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMessage('');
+    setSuccessMessage('');
+
+    const trimmedEmail = email.trim();
     const trimmedNick = nickname.trim();
     const trimmedName = fullName.trim();
+    if (!trimmedEmail || !trimmedEmail.includes('@')) {
+      setErrorMessage('올바른 이메일 주소를 입력해 주세요.');
+      return;
+    }
+    if (!password) {
+      setErrorMessage('비밀번호를 입력해 주세요.');
+      return;
+    }
     if (!trimmedNick || trimmedNick.length > 40) {
       setErrorMessage('닉네임을 1~40자 이내로 입력해 주세요.');
       return;
@@ -176,41 +181,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
-    setIsSubmitting(true);
-    try {
-      const activeUser = user ?? (await onGoogleLogin());
-      if (!activeUser.email) {
-        setErrorMessage('이메일이 확인된 Google 계정만 회원가입이 가능합니다.');
-        setIsSubmitting(false);
-        return;
-      }
-      await onCompleteSignup({
-        user: activeUser,
-        fullName: trimmedName,
-        nickname: trimmedNick,
-        favoriteCore,
-        preferredDevice,
-        marketingConsent,
-      });
-      setSuccessMessage('CORE_CASE 회원가입이 완료되었습니다!');
-    } catch (err) {
-      const code =
-        typeof err === 'object' && err && 'code' in err
-          ? String((err as { code?: string }).code)
-          : '';
-      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-        setErrorMessage('Google 계정 인증이 취소되었습니다.');
-      } else if (code === 'auth/popup-blocked') {
-        setErrorMessage('팝업 차단을 해제한 뒤 다시 시도해 주세요.');
-      } else {
-        setErrorMessage('회원가입 처리 중 문제가 발생했습니다. 입력 내용을 확인해 주세요.');
-      }
-    } finally {
-      setIsSubmitting(false);
-    }
+    onCompleteSignup({
+      email: trimmedEmail,
+      fullName: trimmedName,
+      nickname: trimmedNick,
+      favoriteCore,
+      preferredDevice,
+      marketingConsent,
+    });
+    setPassword('');
+    setSuccessMessage('CORE_CASE 회원가입 화면 체험이 완료되었습니다!');
   };
 
-  const handleProfileSave = async (e: React.FormEvent) => {
+  const handleProfileSave = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
     setSuccessMessage('');
@@ -222,32 +205,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       return;
     }
 
-    setIsSubmitting(true);
-    try {
-      await onUpdateProfile({
-        fullName: trimmedName,
-        nickname: trimmedNick,
-        favoriteCore,
-        preferredDevice,
-        marketingConsent,
-      });
-      setIsEditingProfile(false);
-      setSuccessMessage('회원 정보가 저장되었습니다.');
-    } catch {
-      setErrorMessage('회원 정보 수정 중 오류가 발생했습니다.');
-    } finally {
-      setIsSubmitting(false);
-    }
+    onUpdateProfile({
+      fullName: trimmedName,
+      nickname: trimmedNick,
+      favoriteCore,
+      preferredDevice,
+      marketingConsent,
+    });
+    setIsEditingProfile(false);
+    setSuccessMessage('회원 정보가 반영되었습니다.');
   };
 
-  const handleLogoutClick = async () => {
-    setIsSubmitting(true);
-    try {
-      await onLogout();
-      onClose();
-    } finally {
-      setIsSubmitting(false);
-    }
+  const handleLogoutClick = () => {
+    onLogout();
+    onClose();
   };
 
   const activeCoreMeta =
@@ -276,8 +247,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <h2 className="text-sm font-extrabold text-slate-900 truncate">
                 {user && memberProfile
                   ? `${memberProfile.nickname}님의 마이페이지`
-                  : user && !memberProfile
-                  ? '회원가입 프로필 마무리'
                   : tab === 'login'
                   ? '회원 로그인'
                   : '신규 회원가입'}
@@ -308,25 +277,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </div>
           )}
 
-          {/* CASE 1: Fully signed-in member account view */}
+          {/* CASE 1: Signed-in member account view */}
           {user && memberProfile ? (
             <div className="space-y-5">
               {/* Profile Card */}
               <div className="p-5 rounded-2xl bg-white/90 border border-slate-200/80 shadow-sm space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3 min-w-0">
-                    {user.photoURL ? (
-                      <img
-                        src={user.photoURL}
-                        alt={memberProfile.nickname}
-                        referrerPolicy="no-referrer"
-                        className="w-12 h-12 rounded-2xl object-cover border border-pink-200 shrink-0"
-                      />
-                    ) : (
-                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-100 to-purple-100 text-pink-600 font-black text-lg flex items-center justify-center shrink-0">
-                        {memberProfile.nickname.slice(0, 1)}
-                      </div>
-                    )}
+                    <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-pink-100 to-purple-100 text-pink-600 font-black text-lg flex items-center justify-center shrink-0">
+                      {memberProfile.nickname.slice(0, 1)}
+                    </div>
                     <div className="min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-base font-black text-slate-900 truncate">
@@ -484,10 +444,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                   <button
                     type="submit"
-                    disabled={isSubmitting}
-                    className="w-full py-3 rounded-xl bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-800 transition-colors disabled:opacity-50"
+                    className="w-full py-3 rounded-xl bg-slate-900 text-white text-xs font-extrabold hover:bg-slate-800 transition-colors"
                   >
-                    {isSubmitting ? '저장 중...' : '변경 내용 저장하기'}
+                    변경 내용 저장하기
                   </button>
                 </form>
               )}
@@ -530,7 +489,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     최근 주문 내역
                   </h3>
                   <span className="text-[11px] text-slate-500">
-                    계정 연동 저장
+                    현재 화면 미리보기
                   </span>
                 </div>
 
@@ -582,7 +541,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <button
                 type="button"
                 onClick={handleLogoutClick}
-                disabled={isSubmitting}
                 className="w-full py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center justify-center gap-2 transition-colors"
               >
                 <LogOut className="w-4 h-4" />
@@ -590,45 +548,43 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </button>
             </div>
           ) : (
-            /* CASE 2: Login / Signup Tabs (or profile completion for new Google user) */
+            /* CASE 2: Login / Signup Tabs */
             <div className="space-y-5">
-              {/* Tab Switcher (hide when user already signed in via Google and just finishing profile) */}
-              {!user && (
-                <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/70">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTab('login');
-                      setErrorMessage('');
-                    }}
-                    className={`py-2.5 rounded-xl text-xs font-extrabold transition-all ${
-                      tab === 'login'
-                        ? 'bg-white text-slate-900 shadow-sm'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    로그인
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTab('signup');
-                      setErrorMessage('');
-                    }}
-                    className={`py-2.5 rounded-xl text-xs font-extrabold transition-all ${
-                      tab === 'signup'
-                        ? 'bg-white text-slate-900 shadow-sm'
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    회원가입
-                  </button>
-                </div>
-              )}
+              {/* Tab Switcher */}
+              <div className="grid grid-cols-2 p-1 rounded-2xl bg-slate-100/90 border border-slate-200/70">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('login');
+                    setErrorMessage('');
+                  }}
+                  className={`py-2.5 rounded-xl text-xs font-extrabold transition-all ${
+                    tab === 'login'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  로그인
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setTab('signup');
+                    setErrorMessage('');
+                  }}
+                  className={`py-2.5 rounded-xl text-xs font-extrabold transition-all ${
+                    tab === 'signup'
+                      ? 'bg-white text-slate-900 shadow-sm'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  회원가입
+                </button>
+              </div>
 
-              {tab === 'login' && !user ? (
+              {tab === 'login' ? (
                 /* Login View */
-                <div className="space-y-4 sm:space-y-5">
+                <form onSubmit={handleLoginSubmit} className="space-y-4 sm:space-y-5">
                   <div className="p-4 sm:p-5 rounded-2xl bg-white/90 border border-slate-200/80 space-y-3 text-center break-keep">
                     <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-sky-100 via-purple-100 to-pink-100 flex items-center justify-center mx-auto shadow-sm">
                       <Sparkles className="w-5 h-5 sm:w-6 sm:h-6 text-pink-500" />
@@ -643,14 +599,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                           로그인하면 위시리스트·쇼핑백·주문 내역이
                         </span>{' '}
                         <span className="block sm:inline">
-                          계정에 안전하게 동기화됩니다.
+                          회원 정보와 함께 편리하게 연동됩니다.
                         </span>
                       </p>
                     </div>
                     <div className="grid grid-cols-3 gap-1.5 sm:gap-2 pt-2 text-[10.5px] sm:text-[11px] text-slate-700 font-semibold leading-snug">
                       <div className="px-1.5 py-2 sm:p-2.5 rounded-xl bg-sky-50/70 border border-sky-100">
                         <span className="block sm:inline">쇼핑백</span>{' '}
-                        <span className="block sm:inline">동기화</span>
+                        <span className="block sm:inline">연동</span>
                       </div>
                       <div className="px-1.5 py-2 sm:p-2.5 rounded-xl bg-purple-50/70 border border-purple-100">
                         <span className="block sm:inline">주문 내역</span>{' '}
@@ -663,55 +619,94 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     </div>
                   </div>
 
+                  <div className="space-y-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        이메일
+                      </label>
+                      <div className="relative">
+                        <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="email"
+                          required
+                          placeholder="example@email.com"
+                          value={email}
+                          onChange={(e) => setEmail(e.target.value)}
+                          className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-pink-400"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        비밀번호
+                      </label>
+                      <div className="relative">
+                        <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                        <input
+                          type="password"
+                          required
+                          placeholder="비밀번호를 입력해 주세요"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          className="w-full bg-white border border-slate-200 rounded-xl pl-10 pr-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-pink-400"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
                   <button
-                    type="button"
-                    onClick={handleGoogleLoginClick}
-                    disabled={isSubmitting}
-                    className="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-2.5 shadow-lg transition-all disabled:opacity-60 whitespace-nowrap"
+                    type="submit"
+                    className="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-2.5 shadow-lg transition-all whitespace-nowrap"
                   >
-                    {isSubmitting ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <ShieldCheck className="w-4 h-4 text-pink-300" />
-                    )}
-                    <span>
-                      {isSubmitting ? '로그인 연결 중...' : 'Google 계정으로 로그인'}
-                    </span>
+                    <ShieldCheck className="w-4 h-4 text-pink-300" />
+                    <span>로그인하기</span>
                   </button>
 
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center text-xs text-slate-500 break-keep">
                     <span>아직 회원이 아니신가요?</span>
                     <button
                       type="button"
-                      onClick={() => setTab('signup')}
+                      onClick={() => {
+                        setTab('signup');
+                        setErrorMessage('');
+                      }}
                       className="font-extrabold text-pink-600 hover:text-pink-500 underline underline-offset-4 whitespace-nowrap"
                     >
                       10초 만에 회원가입하기
                     </button>
                   </div>
-                </div>
+                </form>
               ) : (
-                /* Sign-Up Form (or New Google User Profile Completion) */
+                /* Sign-Up Form */
                 <form onSubmit={handleSignupSubmit} className="space-y-4 break-keep">
-                  {user && !memberProfile && (
-                    <div className="p-3.5 rounded-2xl bg-sky-50 border border-sky-200 text-xs text-sky-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="font-extrabold leading-snug break-all sm:break-normal">
-                          Google 계정 인증 완료 ({user.email})
-                        </div>
-                        <div className="text-[11px] text-sky-700 leading-snug mt-0.5">
-                          아래 회원 정보를 입력하시면 가입이 완료됩니다.
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={handleLogoutClick}
-                        className="text-[11px] font-bold text-sky-700 underline shrink-0 self-start sm:self-center whitespace-nowrap"
-                      >
-                        다른 계정
-                      </button>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        이메일 *
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        placeholder="example@email.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-pink-400"
+                      />
                     </div>
-                  )}
+                    <div>
+                      <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                        비밀번호 *
+                      </label>
+                      <input
+                        type="password"
+                        required
+                        placeholder="비밀번호 입력"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-pink-400"
+                      />
+                    </div>
+                  </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
@@ -817,35 +812,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
                   <button
                     type="submit"
-                    disabled={isSubmitting}
-                    className="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-2 shadow-lg transition-all disabled:opacity-60 whitespace-nowrap"
+                    className="w-full py-3.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-2 shadow-lg transition-all whitespace-nowrap"
                   >
-                    {isSubmitting ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <CheckCircle2 className="w-4 h-4 text-pink-300" />
-                    )}
-                    <span>
-                      {isSubmitting
-                        ? '가입 처리 중...'
-                        : user
-                        ? '회원정보 저장하고 가입 완료'
-                        : 'Google 계정 연동으로 회원가입'}
-                    </span>
+                    <CheckCircle2 className="w-4 h-4 text-pink-300" />
+                    <span>회원가입 완료하기</span>
                   </button>
 
-                  {!user && (
-                    <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center text-xs text-slate-500 break-keep">
-                      <span>이미 계정이 있으신가요?</span>
-                      <button
-                        type="button"
-                        onClick={() => setTab('login')}
-                        className="font-extrabold text-slate-900 hover:text-pink-600 underline underline-offset-4 whitespace-nowrap"
-                      >
-                        로그인하기
-                      </button>
-                    </div>
-                  )}
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center text-xs text-slate-500 break-keep">
+                    <span>이미 계정이 있으신가요?</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTab('login');
+                        setErrorMessage('');
+                      }}
+                      className="font-extrabold text-slate-900 hover:text-pink-600 underline underline-offset-4 whitespace-nowrap"
+                    >
+                      로그인하기
+                    </button>
+                  </div>
                 </form>
               )}
             </div>

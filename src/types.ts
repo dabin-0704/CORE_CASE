@@ -135,6 +135,12 @@ export interface MemberProfile {
   marketingConsent: boolean;
 }
 
+export interface LocalUser {
+  uid: string;
+  email: string;
+  displayName: string;
+}
+
 export interface MemberOrderSummary {
   orderNumber: string;
   customerName: string;
@@ -145,4 +151,5 @@ export interface MemberOrderSummary {
   status: 'ordered';
   createdAtLabel: string;
 }
+
 
