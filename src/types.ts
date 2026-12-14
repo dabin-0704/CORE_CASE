@@ -113,6 +113,7 @@ export interface Review {
 
 export interface ProductReview {
   id: string;
+  uid?: string;
   productId: string;
   userName: string;
   rating: number;
@@ -122,3 +123,26 @@ export interface ProductReview {
   selectedColor?: string;
   selectedType?: string;
 }
+
+export interface MemberProfile {
+  uid: string;
+  email: string;
+  fullName: string;
+  nickname: string;
+  favoriteCore: 'dot' | 'angel' | 'ballet';
+  preferredDevice: string;
+  agreedTerms: boolean;
+  marketingConsent: boolean;
+}
+
+export interface MemberOrderSummary {
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string;
+  address: string;
+  grandTotal: number;
+  itemCount: number;
+  status: 'ordered';
+  createdAtLabel: string;
+}
+

@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
-import { ShoppingBag, Heart, Search, X, Truck, ArrowRight } from 'lucide-react';
-import { CoreType, Product } from '../types';
+import { ShoppingBag, Heart, Search, X, Truck, ArrowRight, User as UserIcon } from 'lucide-react';
+import { CoreType, MemberProfile, Product } from '../types';
+import type { User } from '../firebase';
 import { matchesProductSearch } from '../utils/productSearch';
 
 interface NavbarProps {
@@ -18,6 +19,9 @@ interface NavbarProps {
   onNavigateSection: (sectionId: string) => void;
   products: Product[];
   onOpenProductDetail: (product: Product) => void;
+  user: User | null;
+  memberProfile: MemberProfile | null;
+  onOpenAuth: (mode?: 'login' | 'signup' | 'account') => void;
 }
 
 const POPULAR_SEARCH_KEYWORDS = [
@@ -45,6 +49,9 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigateSection,
   products,
   onOpenProductDetail,
+  user,
+  memberProfile,
+  onOpenAuth,
 }) => {
   const searchResults = useMemo(() => {
     if (!searchQuery.trim()) return [];
@@ -146,10 +153,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 onSelectCore('angel');
                 onNavigateSection('catalog');
               }}
-              className={`hover:text-purple-600 transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
-                activeCore === 'angel'
-                  ? 'bg-purple-200/65 text-purple-900 px-2.5 py-1 rounded-lg border-b-2 border-purple-400'
-                  : 'pb-1 border-b-2 border-transparent'
+              className={`hover:text-purple-600 transition-colors whitespace-nowrap shrink-0 pb-1 border-b-2 flex items-center gap-1.5 ${
+                activeCore === 'angel' ? 'border-purple-500 text-purple-700' : 'border-transparent'
               }`}
             >
               <Heart className="w-3.5 h-3.5 text-slate-400 fill-white shrink-0" />
@@ -179,14 +184,20 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               FAQ
             </button>
+            <button
+              onClick={() => onNavigateSection('credit')}
+              className="hover:text-slate-900 transition-colors whitespace-nowrap shrink-0 pb-1 border-b-2 border-transparent"
+            >
+              CREDIT
+            </button>
           </nav>
 
-          {/* Zone 3: Actions (Track Order, Search, Wishlist, Bag) */}
-          <div className="flex items-center gap-1 sm:gap-3 shrink-0">
+          {/* Zone 3: Actions (Track Order, Search, Wishlist, Account, Bag) */}
+          <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
             {/* Order Tracking Button */}
             <button
               onClick={onOpenOrderTracking}
-              className="p-2 sm:p-2.5 text-slate-600 hover:text-slate-900 hover:bg-slate-900/5 rounded-xl transition-colors flex items-center gap-1.5 text-xs font-semibold"
+              className="p-1.5 sm:p-2.5 text-slate-600 hover:text-slate-900 hover:bg-slate-900/5 rounded-xl transition-colors flex items-center gap-1.5 text-xs font-semibold"
               title="배송 조회 (Order Tracking)"
               aria-label="배송 조회"
             >
@@ -197,7 +208,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Search Trigger */}
             <button
               onClick={onToggleSearch}
-              className={`p-2 sm:p-2.5 rounded-xl transition-all ${
+              className={`p-1.5 sm:p-2.5 rounded-xl transition-all ${
                 isSearchOpen
                   ? 'bg-slate-900/10 text-slate-900'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-900/5'
@@ -211,22 +222,43 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Wishlist Trigger */}
             <button
               onClick={onOpenWishlist}
-              className="relative p-2 sm:p-2.5 text-slate-600 hover:text-slate-900 hover:bg-slate-900/5 rounded-xl transition-colors"
+              className="relative p-1.5 sm:p-2.5 text-slate-600 hover:text-slate-900 hover:bg-slate-900/5 rounded-xl transition-colors"
               title="위시리스트"
               aria-label="위시리스트 보기"
             >
               <Heart className="w-4 h-4" />
               {wishlistCount > 0 && (
-                <span className="absolute top-1 right-1 sm:top-1.5 sm:right-1.5 w-4 h-4 rounded-full bg-pink-500 text-white font-mono text-[10px] font-bold flex items-center justify-center">
+                <span className="absolute top-0.5 right-0.5 sm:top-1.5 sm:right-1.5 w-4 h-4 rounded-full bg-pink-500 text-white font-mono text-[10px] font-bold flex items-center justify-center">
                   {wishlistCount}
                 </span>
               )}
             </button>
 
+            {/* Member Auth / Account Trigger */}
+            <button
+              onClick={() =>
+                onOpenAuth(user ? (memberProfile ? 'account' : 'signup') : 'login')
+              }
+              className={`relative p-1.5 sm:px-3 sm:py-2 rounded-xl transition-colors flex items-center gap-1.5 text-xs font-bold whitespace-nowrap ${
+                user
+                  ? 'bg-pink-50/90 text-pink-700 border border-pink-200 hover:bg-pink-100/80'
+                  : 'text-slate-700 hover:text-slate-900 hover:bg-slate-900/5 border border-slate-200/80 bg-white/80'
+              }`}
+              title={user ? `${memberProfile?.nickname || '회원'} 마이페이지` : '로그인 / 회원가입'}
+              aria-label={user ? '마이페이지 열기' : '로그인 및 회원가입'}
+            >
+              <UserIcon className="w-4 h-4 shrink-0" />
+              <span className="hidden md:inline max-w-[84px] truncate text-[11px]">
+                {user
+                  ? memberProfile?.nickname || '가입 마무리'
+                  : '로그인 / 가입'}
+              </span>
+            </button>
+
             {/* Shopping Bag Trigger (Primary Action in Top Bar) */}
             <button
               onClick={onOpenCart}
-              className="relative px-2.5 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs tracking-wider flex items-center gap-1.5 sm:gap-2 hover:bg-slate-800 transition-all shadow-md"
+              className="relative px-2 sm:px-3.5 py-2 sm:py-2.5 rounded-xl bg-slate-900 text-white font-extrabold text-xs tracking-wider flex items-center gap-1.5 sm:gap-2 hover:bg-slate-800 transition-all shadow-md"
               aria-label="장바구니 열기"
             >
               <ShoppingBag className="w-4 h-4" />

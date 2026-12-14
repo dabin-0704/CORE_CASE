@@ -120,6 +120,14 @@ export const Footer: React.FC<FooterProps> = ({
                   자주 묻는 질문 (FAQ)
                 </button>
               </li>
+              <li>
+                <button
+                  onClick={() => onNavigateSection('credit')}
+                  className="hover:text-slate-900 transition-colors"
+                >
+                  크레딧 (Credit)
+                </button>
+              </li>
               <li>운영시간: 평일 10:00 - 18:00 (주말/공휴일 휴무)</li>
               <li>카카오톡 플러스친구: @CORE_CASE</li>
               <li>무료 배송 기준: 3만원 이상 구매 시</li>

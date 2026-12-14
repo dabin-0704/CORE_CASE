@@ -1,6 +1,15 @@
-import React, { useState } from 'react';
-import { X, CheckCircle2, ShieldCheck, CreditCard, Sparkles, ArrowRight } from 'lucide-react';
-import { CartItem } from '../types';
+import React, { useState, useEffect } from 'react';
+import { X, CheckCircle2, ShieldCheck, Sparkles, ArrowRight } from 'lucide-react';
+import { CartItem, MemberProfile } from '../types';
+
+export interface CompletedOrderPayload {
+  orderNumber: string;
+  customerName: string;
+  customerEmail: string;
+  address: string;
+  grandTotal: number;
+  itemCount: number;
+}
 
 interface CheckoutModalProps {
   isOpen: boolean;
@@ -10,7 +19,12 @@ interface CheckoutModalProps {
   discountAmount: number;
   shippingFee: number;
   grandTotal: number;
-  onOrderComplete: (orderNumber?: string) => void;
+  memberProfile?: MemberProfile | null;
+  userEmail?: string | null;
+  onOrderComplete: (
+    orderNumber?: string,
+    payload?: CompletedOrderPayload
+  ) => void;
   onTrackOrder?: (orderId: string, email: string) => void;
 }
 
@@ -22,11 +36,14 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   discountAmount,
   shippingFee,
   grandTotal,
+  memberProfile,
+  userEmail,
   onOrderComplete,
   onTrackOrder,
 }) => {
   const [formData, setFormData] = useState({
     recipient: '김소피아',
+    email: '',
     phone: '010-9126-0070',
     postalCode: '06035',
     address: '서울특별시 강남구 압구정로 142',
@@ -38,14 +55,43 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
   const [orderConfirmed, setOrderConfirmed] = useState(false);
   const [orderNumber, setOrderNumber] = useState('');
 
+  useEffect(() => {
+    if (!isOpen) return;
+    setFormData((prev) => ({
+      ...prev,
+      recipient: memberProfile?.fullName || prev.recipient,
+      email: memberProfile?.email || userEmail || prev.email,
+    }));
+  }, [isOpen, memberProfile, userEmail]);
+
   if (!isOpen) return null;
+
+  const resolvedEmail =
+    formData.email.trim() ||
+    memberProfile?.email ||
+    userEmail ||
+    'guest@example.com';
 
   const handleSubmitOrder = (e: React.FormEvent) => {
     e.preventDefault();
-    const generatedOrderNum = `CC-202611-${Math.floor(1000 + Math.random() * 9000)}`;
+    const now = new Date();
+    const ym = `${now.getFullYear()}${String(now.getMonth() + 1).padStart(
+      2,
+      '0'
+    )}`;
+    const generatedOrderNum = `CC-${ym}-${Math.floor(
+      1000 + Math.random() * 9000
+    )}`;
     setOrderNumber(generatedOrderNum);
     setOrderConfirmed(true);
-    onOrderComplete(generatedOrderNum);
+    onOrderComplete(generatedOrderNum, {
+      orderNumber: generatedOrderNum,
+      customerName: formData.recipient,
+      customerEmail: resolvedEmail,
+      address: `${formData.address} ${formData.addressDetail}`.trim(),
+      grandTotal,
+      itemCount: Math.max(1, items.length),
+    });
   };
 
   const handleFinish = () => {
@@ -131,7 +177,7 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <button
                   type="button"
                   onClick={() => {
-                    onTrackOrder(orderNumber, 'qaz01091260070@gmail.com');
+                    onTrackOrder(orderNumber, resolvedEmail);
                     handleFinish();
                   }}
                   className="flex-1 py-3.5 rounded-xl bg-pink-500 text-white hover:bg-pink-400 font-extrabold text-xs uppercase tracking-wider transition-all shadow-lg flex items-center justify-center gap-1.5"
@@ -180,6 +226,20 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                     className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 focus:outline-none focus:border-pink-400"
                   />
                 </div>
+              </div>
+
+              <div>
+                <label className="block text-[11px] text-slate-600 mb-1">
+                  주문자 이메일 (주문 확인 및 비회원 배송조회용)
+                </label>
+                <input
+                  type="email"
+                  required
+                  placeholder="example@email.com"
+                  value={formData.email}
+                  onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                  className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-pink-400"
+                />
               </div>
 
               <div>

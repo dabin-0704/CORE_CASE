@@ -102,7 +102,7 @@ export const FAQSection: React.FC = () => {
   }, [activeCategory]);
 
   return (
-    <section id="faq" className="py-12 sm:py-24 bg-transparent border-b border-slate-900/10 relative">
+    <section id="faq" className="py-12 sm:py-24 bg-transparent border-b border-slate-900/10 relative break-keep">
       <div className="max-w-5xl mx-auto px-3.5 sm:px-6 lg:px-8">
         
         {/* Section Header */}
@@ -111,12 +111,12 @@ export const FAQSection: React.FC = () => {
             <HelpCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-pink-500" />
             <span>Frequently Asked Questions</span>
           </div>
-          <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+          <h2 className="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight break-keep">
             자주 묻는 질문 (FAQ)
           </h2>
-          <p className="text-[11.5px] sm:text-sm text-slate-600 mt-2 font-normal leading-[1.65]">
-            <span className="block">배송 일정과 교환·반품 규정부터 소재별 관리법까지,</span>
-            <span className="block">자주 궁금해하시는 핵심 안내 사항을 한눈에 모았습니다.</span>
+          <p className="text-[12px] sm:text-sm text-slate-600 mt-2 font-normal leading-[1.65] break-keep">
+            <span className="block sm:inline">배송 일정과 교환·반품 규정부터 소재별 관리법까지,</span>{' '}
+            <span className="block sm:inline">자주 궁금해하시는 핵심 안내 사항을 한눈에 모았습니다.</span>
           </p>
         </div>
 
@@ -125,7 +125,7 @@ export const FAQSection: React.FC = () => {
           <div className="glass-panel p-1 sm:p-1.5 rounded-2xl flex flex-wrap justify-center gap-1 sm:gap-1.5 border border-white shadow-md">
             <button
               onClick={() => setActiveCategory('all')}
-              className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all ${
+              className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all whitespace-nowrap ${
                 activeCategory === 'all'
                   ? 'bg-slate-900 text-white shadow-md'
                   : 'text-slate-600 hover:text-slate-900'
@@ -135,7 +135,7 @@ export const FAQSection: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveCategory('shipping')}
-              className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 ${
+              className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap ${
                 activeCategory === 'shipping'
                   ? 'bg-slate-900 text-white shadow-md'
                   : 'text-slate-600 hover:text-slate-900'
@@ -146,7 +146,7 @@ export const FAQSection: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveCategory('returns')}
-              className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 ${
+              className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap ${
                 activeCategory === 'returns'
                   ? 'bg-slate-900 text-white shadow-md'
                   : 'text-slate-600 hover:text-slate-900'
@@ -157,7 +157,7 @@ export const FAQSection: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveCategory('care')}
-              className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 ${
+              className={`px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1 sm:gap-1.5 whitespace-nowrap ${
                 activeCategory === 'care'
                   ? 'bg-slate-900 text-white shadow-md'
                   : 'text-slate-600 hover:text-slate-900'
@@ -200,7 +200,7 @@ export const FAQSection: React.FC = () => {
                       <span className="text-[9.5px] sm:text-[10px] font-bold uppercase tracking-wider text-slate-500 block mb-0.5">
                         {categoryLabel}
                       </span>
-                      <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 tracking-tight leading-snug">
+                      <h3 className="text-[13px] sm:text-sm font-bold text-slate-900 tracking-tight leading-snug break-keep">
                         {faq.question}
                       </h3>
                     </div>
@@ -217,7 +217,7 @@ export const FAQSection: React.FC = () => {
 
                 {/* Answer Collapsible Body */}
                 {isOpen && (
-                  <div className="px-4 pb-4 pt-2 sm:px-5 sm:pb-5 border-t border-slate-900/5 text-[11.5px] sm:text-xs text-slate-600 leading-[1.65] pl-9 sm:pl-12 pr-4 sm:pr-6">
+                  <div className="px-4 pb-4 pt-2 sm:px-5 sm:pb-5 border-t border-slate-900/5 text-[12px] sm:text-xs text-slate-600 leading-[1.7] pl-8 sm:pl-12 pr-4 sm:pr-6 break-keep">
                     <p>{faq.answer}</p>
                   </div>
                 )}
@@ -227,7 +227,7 @@ export const FAQSection: React.FC = () => {
         </div>
 
         {/* Customer Helpdesk Banner Box */}
-        <div className="mt-8 sm:mt-12 p-4 sm:p-6 rounded-2xl glass-panel border border-white flex flex-col sm:flex-row items-center justify-between gap-3.5 sm:gap-4 text-center sm:text-left">
+        <div className="mt-8 sm:mt-12 p-4 sm:p-6 rounded-2xl glass-panel border border-white flex flex-col sm:flex-row items-center justify-between gap-3.5 sm:gap-4 text-center sm:text-left break-keep">
           <div className="flex flex-col sm:flex-row items-center gap-2.5 sm:gap-3.5">
             <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-pink-100 text-pink-600 flex items-center justify-center shrink-0">
               <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
@@ -236,8 +236,9 @@ export const FAQSection: React.FC = () => {
               <div className="text-xs sm:text-sm font-bold text-slate-900">
                 찾으시는 답변이 없으신가요?
               </div>
-              <p className="text-[11px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">
-                평일 10:00~18:00 실시간 카카오톡 상담원이 친절히 안내해 드립니다.
+              <p className="text-[11.5px] sm:text-xs text-slate-600 mt-0.5 leading-relaxed">
+                <span className="block sm:inline">평일 10:00~18:00 실시간 카카오톡 상담원이</span>{' '}
+                <span className="block sm:inline">친절히 안내해 드립니다.</span>
               </p>
             </div>
           </div>

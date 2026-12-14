@@ -11,13 +11,19 @@ import {
   ArrowRight,
   Sparkles,
   Heart,
+  UserCheck,
 } from 'lucide-react';
+import { CartItem, MemberOrderSummary, MemberProfile } from '../types';
 
 interface OrderTrackingModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialOrderId?: string;
   initialEmail?: string;
+  memberProfile?: MemberProfile | null;
+  userEmail?: string | null;
+  memberOrders?: MemberOrderSummary[];
+  sessionOrderItemsByNumber?: Record<string, CartItem[]>;
 }
 
 interface TrackingStage {
@@ -60,8 +66,8 @@ const MOCK_TRACKING_DATA: Record<string, TrackingResult> = {
     orderId: 'CC-202611-8492',
     orderDate: '2026.11.01 14:22',
     recipientName: '김소피아',
-    email: 'qaz01091260070@gmail.com',
-    destination: '서울특별시 강남구 압구정로 142 코어스튜디오 타워 402호',
+    email: 'sophia.kim@example.com',
+    destination: '서울특별시 코어구 파스텔로 9999 코어스튜디오 타워 402호',
     courier: 'CJ대한통운',
     trackingNumber: '6842-9901-2231',
     status: 'in_transit',
@@ -84,7 +90,7 @@ const MOCK_TRACKING_DATA: Record<string, TrackingResult> = {
       },
     ],
     timeline: [
-      { time: '2026.11.02 18:30', location: '서울 강남 직영 터미널', status: '배달 출발 (기사님: 김*철 010-3344-9876)' },
+      { time: '2026.11.02 18:30', location: '서울 강남 직영 터미널', status: '배달 출발 (기사님: 김*철)' },
       { time: '2026.11.02 09:15', location: '수도권 동남권 Hub', status: '간선하차 및 분류 완료' },
       { time: '2026.11.01 20:40', location: '성수 CORE 로지스틱스 센터', status: 'CJ대한통운 집하 완료' },
       { time: '2026.11.01 16:10', location: 'CORE_CASE 물류 센터', status: '친환경 완충 패키징 & 출고 준비 완료' },
@@ -101,7 +107,7 @@ const MOCK_TRACKING_DATA: Record<string, TrackingResult> = {
     orderDate: '2026.11.02 11:05',
     recipientName: '박준호',
     email: 'junho.park@example.com',
-    destination: '부산광역시 해운대구 마린시티 2로 33',
+    destination: '부산광역시 픽셀구 도트로 8888 스티치아케이드 305호',
     courier: 'CJ대한통운',
     trackingNumber: '배송 준비 중',
     status: 'crafting',
@@ -132,7 +138,7 @@ const MOCK_TRACKING_DATA: Record<string, TrackingResult> = {
     orderDate: '2026.10.29 09:30',
     recipientName: '이지은',
     email: 'jieun.lee@example.com',
-    destination: '경기도 성남시 분당구 판교역로 166',
+    destination: '경기도 엔젤시 스타구 윙즈로 7777 세라핌하우스 201호',
     courier: '우체국택배',
     trackingNumber: '7023-1194-5502',
     status: 'delivered',
@@ -166,12 +172,205 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
   onClose,
   initialOrderId = '',
   initialEmail = '',
+  memberProfile = null,
+  userEmail = null,
+  memberOrders = [],
+  sessionOrderItemsByNumber = {},
 }) => {
+  const isLoggedIn = Boolean(memberProfile || userEmail);
+  const activeEmail = memberProfile?.email || userEmail || initialEmail || '';
+  const activeMemberDisplayName = memberProfile
+    ? `${memberProfile.fullName} (${memberProfile.nickname})`
+    : '';
+
   const [orderId, setOrderId] = useState(initialOrderId);
-  const [email, setEmail] = useState(initialEmail);
+  const [email, setEmail] = useState(activeEmail);
   const [trackingResult, setTrackingResult] = useState<TrackingResult | null>(null);
   const [searchAttempted, setSearchAttempted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+
+  function buildResultForOrder(searchId: string, searchEmail: string): TrackingResult | null {
+    const cleanId = searchId.trim().toUpperCase();
+    const resolvedEmail = searchEmail || activeEmail || 'customer@example.com';
+
+    // 1. Check real Firestore-saved member orders first
+    const matchedMemberOrder = memberOrders.find(
+      (o) => o.orderNumber.toUpperCase() === cleanId
+    );
+    if (matchedMemberOrder) {
+      const sessionItems = sessionOrderItemsByNumber[matchedMemberOrder.orderNumber];
+      const coreLabel =
+        memberProfile?.favoriteCore === 'dot'
+          ? 'DOT-CORE Edition'
+          : memberProfile?.favoriteCore === 'angel'
+          ? 'ANGELCORE Edition'
+          : 'BALLETCORE Edition';
+
+      const mappedItems: TrackingResult['items'] =
+        sessionItems && sessionItems.length > 0
+          ? sessionItems.map((it) => ({
+              name: it.product.koreanName,
+              model: it.selectedModel || memberProfile?.preferredDevice || '공용',
+              optionLabel:
+                [it.selectedColor?.name, it.selectedType].filter(Boolean).join(' · ') ||
+                '기본 옵션',
+              price: it.unitPrice * it.quantity,
+              core: it.product.core,
+            }))
+          : [
+              {
+                name: `CORE_CASE 주문 상품 외 ${matchedMemberOrder.itemCount}종`,
+                model: memberProfile?.preferredDevice || '등록 기종 기준',
+                optionLabel: coreLabel,
+                price: matchedMemberOrder.grandTotal,
+                core: memberProfile?.favoriteCore || 'ballet',
+              },
+            ];
+
+      return {
+        orderId: matchedMemberOrder.orderNumber,
+        orderDate: matchedMemberOrder.createdAtLabel || '최근 주문',
+        recipientName:
+          activeMemberDisplayName || matchedMemberOrder.customerName || '회원님',
+        email: matchedMemberOrder.customerEmail || resolvedEmail,
+        destination: matchedMemberOrder.address || '주문서 기재 배송지',
+        courier: 'CJ대한통운',
+        trackingNumber: `6842-${matchedMemberOrder.orderNumber.slice(-4)}-${String(
+          matchedMemberOrder.grandTotal % 9000 + 1000
+        )}`,
+        status: 'crafting',
+        statusLabel: '주문 접수 및 출고 준비 중',
+        estimatedDelivery: '영업일 기준 1~2일 내 출고 예정',
+        items: mappedItems,
+        timeline: [
+          {
+            time: matchedMemberOrder.createdAtLabel || '현재 시각',
+            location: 'CORE_CASE 물류 센터',
+            status: '주문 확인 및 친환경 완충 포장 준비 중',
+          },
+          {
+            time: matchedMemberOrder.createdAtLabel || '결제 완료',
+            location: '온라인 결제 시스템',
+            status: '회원 주문 정상 접수 및 결제 승인 완료',
+          },
+        ],
+        stages: [
+          {
+            title: '주문 접수',
+            desc: '결제 확인 완료',
+            date: matchedMemberOrder.createdAtLabel || '완료',
+            completed: true,
+            current: false,
+          },
+          {
+            title: '상품 준비 & 포장',
+            desc: '출고 준비 중',
+            date: '진행 중',
+            completed: false,
+            current: true,
+          },
+          {
+            title: '택배사 배송 중',
+            desc: '송장 발행 예정',
+            date: '익일 예정',
+            completed: false,
+            current: false,
+          },
+          {
+            title: '배송 완료',
+            desc: '안전 도착',
+            date: '-',
+            completed: false,
+            current: false,
+          },
+        ],
+      };
+    }
+
+    // 2. Check sample/mock tracking data and reflect logged-in member info if signed in
+    if (MOCK_TRACKING_DATA[cleanId]) {
+      const base = MOCK_TRACKING_DATA[cleanId];
+      if (!memberProfile && !userEmail) {
+        return base;
+      }
+      return {
+        ...base,
+        recipientName: activeMemberDisplayName || base.recipientName,
+        email: resolvedEmail,
+        items: base.items.map((item, idx) =>
+          idx === 0 && memberProfile?.preferredDevice
+            ? { ...item, model: memberProfile.preferredDevice }
+            : item
+        ),
+      };
+    }
+
+    // 3. Dynamic tracking result for newly placed or searched CC- orders
+    if (cleanId.startsWith('CC-') || cleanId.length >= 6) {
+      const sessionItems = sessionOrderItemsByNumber[cleanId];
+      return {
+        orderId: cleanId,
+        orderDate: '방금 전 접수',
+        recipientName:
+          activeMemberDisplayName ||
+          (resolvedEmail ? resolvedEmail.split('@')[0] : '고객님'),
+        email: resolvedEmail,
+        destination: '서울특별시 강남구 (주문서 기재 배송지)',
+        courier: 'CJ대한통운',
+        trackingNumber: `6842-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(
+          1000 + Math.random() * 9000
+        )}`,
+        status: 'crafting',
+        statusLabel: '상품 준비 및 출고 대기 중',
+        estimatedDelivery: '영업일 기준 1~2일 내 출고 예정',
+        items:
+          sessionItems && sessionItems.length > 0
+            ? sessionItems.map((it) => ({
+                name: it.product.koreanName,
+                model: it.selectedModel || memberProfile?.preferredDevice || '공용',
+                optionLabel:
+                  [it.selectedColor?.name, it.selectedType].filter(Boolean).join(' · ') ||
+                  '기본 옵션',
+                price: it.unitPrice * it.quantity,
+                core: it.product.core,
+              }))
+            : [
+                {
+                  name: 'CORE_CASE 에스테틱 셀렉션 주문 건',
+                  model: memberProfile?.preferredDevice || 'iPhone 17 Pro',
+                  optionLabel:
+                    memberProfile?.favoriteCore === 'dot'
+                      ? 'DOT-CORE Edition'
+                      : memberProfile?.favoriteCore === 'angel'
+                      ? 'ANGELCORE Edition'
+                      : 'BALLETCORE Edition',
+                  price: 65000,
+                  core: memberProfile?.favoriteCore || 'ballet',
+                },
+              ],
+        timeline: [
+          {
+            time: '현재 시각',
+            location: 'CORE_CASE 물류 센터',
+            status: '주문 확인 및 상품 포장 대기',
+          },
+          {
+            time: '방금 전',
+            location: '온라인 결제 시스템',
+            status: '결제 승인 완료',
+          },
+        ],
+        stages: [
+          { title: '주문 접수', desc: '결제 확인 완료', date: '오늘', completed: true, current: false },
+          { title: '상품 준비 & 포장', desc: '출고 대기 중', date: '오늘 예정', completed: false, current: true },
+          { title: '택배사 배송 중', desc: '송장 발행 준비', date: '익일 예정', completed: false, current: false },
+          { title: '배송 완료', desc: '안전 도착', date: '-', completed: false, current: false },
+        ],
+      };
+    }
+
+    return null;
+  }
 
   function handleSearchWithValues(searchId: string, searchEmail: string) {
     setIsLoading(true);
@@ -179,56 +378,37 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
 
     setTimeout(() => {
       setIsLoading(false);
-      const cleanId = searchId.trim().toUpperCase();
-      
-      // Look up in mock data or create a dynamic generated order if user entered a custom ID
-      if (MOCK_TRACKING_DATA[cleanId]) {
-        setTrackingResult(MOCK_TRACKING_DATA[cleanId]);
-      } else if (cleanId.startsWith('CC-') || cleanId.length >= 6) {
-        // Generates an active tracking result for newly created orders in this session
-        setTrackingResult({
-          orderId: cleanId,
-          orderDate: '방금 전 접수',
-          recipientName: searchEmail ? searchEmail.split('@')[0] : '고객님',
-          email: searchEmail || 'customer@example.com',
-          destination: '서울특별시 강남구 (주문서 기재 배송지)',
-          courier: 'CJ대한통운',
-          trackingNumber: `6842-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}`,
-          status: 'crafting',
-          statusLabel: '상품 준비 및 출고 대기 중',
-          estimatedDelivery: '영업일 기준 1~2일 내 출고 예정',
-          items: [
-            {
-              name: 'CORE_CASE 에스테틱 셀렉션 주문 건',
-              model: 'iPhone 17 Pro',
-              optionLabel: 'Pastel Core Edition',
-              price: 65000,
-              core: 'ballet',
-            },
-          ],
-          timeline: [
-            { time: '현재 시각', location: 'CORE_CASE 물류 센터', status: '주문 확인 및 상품 포장 대기' },
-            { time: '방금 전', location: '온라인 결제 시스템', status: '결제 승인 완료' },
-          ],
-          stages: [
-            { title: '주문 접수', desc: '결제 확인 완료', date: '오늘', completed: true, current: false },
-            { title: '상품 준비 & 포장', desc: '출고 대기 중', date: '오늘 예정', completed: false, current: true },
-            { title: '택배사 배송 중', desc: '송장 발행 준비', date: '익일 예정', completed: false, current: false },
-            { title: '배송 완료', desc: '안전 도착', date: '-', completed: false, current: false },
-          ],
-        });
-      } else {
-        setTrackingResult(null);
-      }
-    }, 400);
+      setTrackingResult(buildResultForOrder(searchId, searchEmail));
+    }, 300);
   }
 
+  // Sync email & default order whenever auth state or modal open props update
   useEffect(() => {
-    if (isOpen && initialOrderId) {
-      setOrderId(initialOrderId);
-      handleSearchWithValues(initialOrderId, initialEmail);
+    const nextEmail = memberProfile?.email || userEmail || initialEmail || '';
+    setEmail(nextEmail);
+    if (!isLoggedIn && !initialOrderId) {
+      setOrderId('');
+      setTrackingResult(null);
+      setSearchAttempted(false);
     }
-  }, [initialOrderId, initialEmail, isOpen]);
+  }, [isLoggedIn, memberProfile, userEmail, initialEmail, initialOrderId]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const nextEmail = memberProfile?.email || userEmail || initialEmail || '';
+    const targetOrderId =
+      initialOrderId ||
+      (isLoggedIn && memberOrders.length > 0 ? memberOrders[0].orderNumber : '');
+    setEmail(nextEmail);
+    if (targetOrderId) {
+      setOrderId(targetOrderId);
+      handleSearchWithValues(targetOrderId, nextEmail);
+    } else {
+      setOrderId('');
+      setTrackingResult(null);
+      setSearchAttempted(false);
+    }
+  }, [isOpen, isLoggedIn, initialOrderId, initialEmail, memberProfile, userEmail, memberOrders]);
 
   const handleFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -237,9 +417,11 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
   };
 
   const handleQuickDemo = (sampleId: string) => {
+    const targetEmail =
+      activeEmail || MOCK_TRACKING_DATA[sampleId]?.email || 'guest@example.com';
     setOrderId(sampleId);
-    setEmail('qaz01091260070@gmail.com');
-    handleSearchWithValues(sampleId, 'qaz01091260070@gmail.com');
+    setEmail(targetEmail);
+    handleSearchWithValues(sampleId, targetEmail);
   };
 
   if (!isOpen) return null;
@@ -271,7 +453,77 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
 
         {/* Modal Body */}
         <div className="p-6 sm:p-8 overflow-y-auto space-y-6">
-          
+          {/* Linked Member Info Banner OR Guest Lookup Banner */}
+          {isLoggedIn ? (
+            <div className="p-3.5 rounded-2xl bg-gradient-to-r from-pink-50/90 via-purple-50/80 to-sky-50/90 border border-pink-200/70 flex items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-white border border-pink-200 text-pink-600 flex items-center justify-center shrink-0">
+                  <UserCheck className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-extrabold text-slate-900 truncate">
+                    {memberProfile
+                      ? `${memberProfile.fullName} (${memberProfile.nickname})님 회원 정보 연동`
+                      : '로그인 회원 계정 연동'}
+                  </div>
+                  <div className="text-[11px] text-slate-600 truncate">
+                    {activeEmail}
+                    {memberProfile?.preferredDevice
+                      ? ` · ${memberProfile.preferredDevice}`
+                      : ''}
+                  </div>
+                </div>
+              </div>
+              <span className="px-2 py-0.5 rounded-md bg-white border border-pink-200 text-[10px] font-extrabold text-pink-600 shrink-0">
+                동기화 중
+              </span>
+            </div>
+          ) : (
+            <div className="p-3.5 rounded-2xl bg-white/85 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
+                  <Package className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="font-extrabold text-slate-900">
+                    비회원 주문 조회
+                  </div>
+                  <div className="text-[11px] text-slate-500">
+                    주문 시 입력한 주문 번호와 주문자 이메일로 배송 상태를 조회할 수 있습니다.
+                  </div>
+                </div>
+              </div>
+              <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[10px] font-bold text-slate-600 shrink-0">
+                비회원
+              </span>
+            </div>
+          )}
+
+          {/* Member Saved Orders Quick Pick */}
+          {memberOrders.length > 0 && (
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold text-slate-600">
+                내 최근 주문 바로 조회 ({memberOrders.length}건):
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {memberOrders.slice(0, 4).map((ord) => (
+                  <button
+                    key={ord.orderNumber}
+                    type="button"
+                    onClick={() => handleQuickDemo(ord.orderNumber)}
+                    className={`px-3 py-1.5 rounded-xl border text-[11px] font-mono font-bold transition-all ${
+                      orderId === ord.orderNumber
+                        ? 'bg-pink-50 border-pink-400 text-pink-700 shadow-sm'
+                        : 'bg-white border-slate-200 text-slate-700 hover:border-pink-300'
+                    }`}
+                  >
+                    {ord.orderNumber} · ₩{ord.grandTotal.toLocaleString()}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Search Query Form */}
           <form onSubmit={handleFormSubmit} className="space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
@@ -295,9 +547,10 @@ export const OrderTrackingModal: React.FC<OrderTrackingModalProps> = ({
                 </label>
                 <input
                   type="email"
+                  required={!isLoggedIn}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="qaz01091260070@gmail.com"
+                  placeholder={activeEmail || 'example@email.com'}
                   className="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-pink-400"
                 />
               </div>

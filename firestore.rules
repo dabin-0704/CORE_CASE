@@ -1,0 +1,236 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Primitives
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Validation Blueprints
+    function isValidPublicProfile(data) {
+      return data.keys().hasAll(['uid', 'nickname', 'favoriteCore', 'preferredDevice', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'nickname', 'favoriteCore', 'preferredDevice', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.nickname is string && data.nickname.size() >= 1 && data.nickname.size() <= 40
+        && data.favoriteCore is string && data.favoriteCore.size() <= 20 && data.favoriteCore in ['dot', 'angel', 'ballet']
+        && data.preferredDevice is string && data.preferredDevice.size() >= 1 && data.preferredDevice.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrivateInfo(data) {
+      return data.keys().hasAll(['uid', 'email', 'fullName', 'agreedTerms', 'marketingConsent', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'fullName', 'agreedTerms', 'marketingConsent', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 120
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 60
+        && data.agreedTerms is bool && data.agreedTerms == true
+        && data.marketingConsent is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidWishlistEntry(data) {
+      return data.keys().hasAll(['uid', 'productId', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'productId', 'createdAt'])
+        && data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.productId is string && data.productId.size() > 0 && data.productId.size() <= 80 && data.productId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCartEntry(data) {
+      return data.keys().hasAll(['uid', 'cartId', 'productId', 'selectedModel', 'selectedColorName', 'selectedType', 'quantity', 'unitPrice', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'cartId', 'productId', 'selectedModel', 'selectedColorName', 'selectedType', 'quantity', 'unitPrice', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.cartId is string && data.cartId.size() >= 1 && data.cartId.size() <= 160
+        && data.productId is string && data.productId.size() > 0 && data.productId.size() <= 80 && data.productId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.selectedModel is string && data.selectedModel.size() <= 60
+        && data.selectedColorName is string && data.selectedColorName.size() <= 60
+        && data.selectedType is string && data.selectedType.size() <= 80
+        && data.quantity is int && data.quantity >= 1 && data.quantity <= 20
+        && data.unitPrice is int && data.unitPrice >= 1000 && data.unitPrice <= 500000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMemberOrder(data) {
+      return data.keys().hasAll(['uid', 'orderNumber', 'customerName', 'customerEmail', 'address', 'grandTotal', 'itemCount', 'status', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'orderNumber', 'customerName', 'customerEmail', 'address', 'grandTotal', 'itemCount', 'status', 'createdAt'])
+        && data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.orderNumber is string && data.orderNumber.size() <= 30 && data.orderNumber.matches('^CC-[0-9]{6}-[0-9]{4}$')
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 60
+        && data.customerEmail is string && data.customerEmail.size() > 3 && data.customerEmail.size() <= 120
+        && data.address is string && data.address.size() >= 1 && data.address.size() <= 200
+        && data.grandTotal is int && data.grandTotal >= 0 && data.grandTotal <= 10000000
+        && data.itemCount is int && data.itemCount >= 1 && data.itemCount <= 50
+        && data.status is string && data.status.size() <= 20 && data.status == 'ordered'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidUserReview(data) {
+      return data.keys().hasAll(['uid', 'productId', 'userName', 'rating', 'date', 'selectedColor', 'selectedModel', 'selectedType', 'comment', 'isPublic', 'createdAt'])
+        && data.keys().hasOnly(['uid', 'productId', 'userName', 'rating', 'date', 'selectedColor', 'selectedModel', 'selectedType', 'comment', 'isPublic', 'createdAt'])
+        && data.uid is string && data.uid.size() > 0 && data.uid.size() <= 128 && data.uid.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.productId is string && data.productId.size() > 0 && data.productId.size() <= 80 && data.productId.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.userName is string && data.userName.size() >= 1 && data.userName.size() <= 40
+        && data.rating is int && data.rating >= 1 && data.rating <= 5
+        && data.date is string && data.date.size() <= 20 && data.date.matches('^[0-9]{4}\\.[0-9]{2}\\.[0-9]{2}$')
+        && data.selectedColor is string && data.selectedColor.size() <= 60
+        && data.selectedModel is string && data.selectedModel.size() <= 60
+        && data.selectedType is string && data.selectedType.size() <= 80
+        && data.comment is string && data.comment.size() >= 1 && data.comment.size() <= 500
+        && data.isPublic is bool && data.isPublic == true
+        && data.createdAt is timestamp;
+    }
+
+    // 1. Public-safe Member Profile (/users/{userId}/public/profile)
+    match /users/{userId}/public/{docId} {
+      allow get: if isValidId(userId) && docId == 'profile' && isOwner(userId);
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && docId == 'profile'
+        && isOwner(userId)
+        && isValidPublicProfile(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && docId == 'profile'
+        && isOwner(userId)
+        && isValidPublicProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['nickname', 'favoriteCore', 'preferredDevice', 'updatedAt']);
+    }
+
+    // 2. Private Member PII (/users/{userId}/private/info)
+    match /users/{userId}/private/{docId} {
+      allow get: if isValidId(userId) && docId == 'info' && isOwner(userId);
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && docId == 'info'
+        && isOwner(userId)
+        && isValidPrivateInfo(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().email == request.auth.token.email
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && docId == 'info'
+        && isOwner(userId)
+        && isValidPrivateInfo(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().agreedTerms == existing().agreedTerms
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'marketingConsent', 'updatedAt']);
+    }
+
+    // 3. Member Wishlist (/users/{userId}/wishlist/{productId})
+    match /users/{userId}/wishlist/{productId} {
+      allow get: if isValidId(userId) && isValidId(productId) && isOwner(userId);
+      allow list: if isOwner(userId) && existing().uid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(productId)
+        && isOwner(userId)
+        && isValidWishlistEntry(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().productId == productId
+        && incoming().createdAt == request.time;
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(productId)
+        && isOwner(userId)
+        && existing().uid == request.auth.uid;
+    }
+
+    // 4. Member Shopping Bag (/users/{userId}/cart/{cartItemId})
+    match /users/{userId}/cart/{cartItemId} {
+      allow get: if isValidId(userId) && isValidId(cartItemId) && isOwner(userId);
+      allow list: if isOwner(userId) && existing().uid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(cartItemId)
+        && isOwner(userId)
+        && isValidCartEntry(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(cartItemId)
+        && isOwner(userId)
+        && isValidCartEntry(incoming())
+        && incoming().uid == existing().uid
+        && incoming().cartId == existing().cartId
+        && incoming().productId == existing().productId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'updatedAt']);
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(cartItemId)
+        && isOwner(userId)
+        && existing().uid == request.auth.uid;
+    }
+
+    // 5. Member Orders (/users/{userId}/orders/{orderId})
+    match /users/{userId}/orders/{orderId} {
+      allow get: if isValidId(userId) && isValidId(orderId) && isOwner(userId);
+      allow list: if isOwner(userId) && existing().uid == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && isValidId(orderId)
+        && isOwner(userId)
+        && isValidMemberOrder(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().orderNumber == orderId
+        && incoming().createdAt == request.time;
+    }
+
+    // 6. Storefront User Reviews (/reviews/{reviewId})
+    match /reviews/{reviewId} {
+      allow get: if isValidId(reviewId) && existing().isPublic == true;
+      allow list: if existing().isPublic == true;
+      allow create: if isVerifiedUser()
+        && isValidId(reviewId)
+        && isValidUserReview(incoming())
+        && incoming().uid == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow delete: if isVerifiedUser()
+        && isValidId(reviewId)
+        && existing().uid == request.auth.uid;
+    }
+  }
+}

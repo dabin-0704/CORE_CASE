@@ -10,19 +10,41 @@ import {
   CoreType,
   ProductCaseTypeOption,
   ProductReview,
+  MemberProfile,
+  MemberOrderSummary,
 } from './types';
+import {
+  auth,
+  User,
+  onAuthStateChanged,
+  signInWithGoogle,
+  logoutUser,
+  loadMemberData,
+  saveMemberSignup,
+  updateMemberProfile,
+  syncWishlistToggle,
+  syncCartUpsert,
+  syncCartRemove,
+  syncCartClear,
+  saveMemberOrder,
+  savePublicReview,
+  loadPublicReviews,
+  hydrateCartItemsFromCloud,
+} from './firebase';
 import { Navbar } from './components/Navbar';
 import { HeroSection } from './components/HeroSection';
 import { CatalogSection } from './components/CatalogSection';
 import { CraftsmanshipSection } from './components/CraftsmanshipSection';
 import { ReviewsSection } from './components/ReviewsSection';
 import { FAQSection } from './components/FAQSection';
+import { CreditSection } from './components/CreditSection';
 import { ProductDetailModal } from './components/ProductDetailModal';
 import { ProductReviewModal } from './components/ProductReviewModal';
 import { CartDrawer } from './components/CartDrawer';
-import { CheckoutModal } from './components/CheckoutModal';
+import { CheckoutModal, CompletedOrderPayload } from './components/CheckoutModal';
 import { WishlistDrawer } from './components/WishlistDrawer';
 import { OrderTrackingModal } from './components/OrderTrackingModal';
+import { AuthModal } from './components/AuthModal';
 import { Footer } from './components/Footer';
 
 export default function App() {
@@ -85,8 +107,8 @@ export default function App() {
   const [isWishlistOpen, setIsWishlistOpen] = useState(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState(false);
   const [isOrderTrackingOpen, setIsOrderTrackingOpen] = useState(false);
-  const [trackingOrderId, setTrackingOrderId] = useState('CC-202611-8492');
-  const [trackingEmail, setTrackingEmail] = useState('qaz01091260070@gmail.com');
+  const [trackingOrderId, setTrackingOrderId] = useState('');
+  const [trackingEmail, setTrackingEmail] = useState('');
 
   // Product reviews state with localStorage persistence (merged with initial catalog reviews)
   const [productReviews, setProductReviews] = useState<ProductReview[]>(() => {
@@ -109,6 +131,17 @@ export default function App() {
   // Discount & Coupon
   const [discountRate, setDiscountRate] = useState(0);
   const [couponCode, setCouponCode] = useState('');
+
+  // Firebase Auth & Member state
+  const [user, setUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState(false);
+  const [memberProfile, setMemberProfile] = useState<MemberProfile | null>(null);
+  const [memberOrders, setMemberOrders] = useState<MemberOrderSummary[]>([]);
+  const [sessionOrderItemsByNumber, setSessionOrderItemsByNumber] = useState<
+    Record<string, CartItem[]>
+  >({});
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'signup' | 'account'>('login');
 
   // Toast
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -137,6 +170,145 @@ export default function App() {
     setTimeout(() => {
       setToastMessage(null);
     }, 3200);
+  };
+
+  // Products dictionary by ID (needed before auth hydration)
+  const productsById = useMemo(() => {
+    const map: Record<string, Product> = {};
+    PRODUCTS.forEach((p) => {
+      map[p.id] = p;
+    });
+    return map;
+  }, []);
+
+  // Load public cloud reviews on mount
+  useEffect(() => {
+    let active = true;
+    loadPublicReviews()
+      .then((cloudReviews) => {
+        if (!active || cloudReviews.length === 0) return;
+        setProductReviews((prev) => {
+          const seen = new Set(cloudReviews.map((r) => r.id));
+          return [...cloudReviews, ...prev.filter((r) => !seen.has(r.id))];
+        });
+      })
+      .catch(() => {
+        // Initial catalog reviews remain available
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Subscribe to Firebase Auth changes
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
+      setUser(currentUser);
+      setAuthReady(true);
+      if (!currentUser) {
+        setMemberProfile(null);
+        setMemberOrders([]);
+        setTrackingOrderId('');
+        setTrackingEmail('');
+        return;
+      }
+      if (currentUser.email) {
+        setTrackingEmail(currentUser.email);
+      }
+      try {
+        const loaded = await loadMemberData(currentUser.uid);
+        setMemberProfile(loaded.profile);
+        setMemberOrders(loaded.orders);
+        if (loaded.profile) {
+          setWishlistIds(loaded.wishlistProductIds);
+          if (loaded.cartItems.length > 0) {
+            setCartItems(hydrateCartItemsFromCloud(loaded.cartItems, productsById));
+          } else {
+            setCartItems([]);
+          }
+          setTrackingEmail(loaded.profile.email || currentUser.email || '');
+          setTrackingOrderId(
+            loaded.orders.length > 0
+              ? loaded.orders[0].orderNumber
+              : 'CC-202611-8492'
+          );
+        } else {
+          setAuthModalMode('signup');
+          setIsAuthModalOpen(true);
+        }
+      } catch (err) {
+        console.error('Failed loading member data:', err);
+      }
+    });
+    return unsubscribe;
+  }, [productsById]);
+
+  const handleOpenAuth = (mode?: 'login' | 'signup' | 'account') => {
+    if (mode) {
+      setAuthModalMode(mode);
+    } else if (user) {
+      setAuthModalMode(memberProfile ? 'account' : 'signup');
+    } else {
+      setAuthModalMode('login');
+    }
+    setIsAuthModalOpen(true);
+  };
+
+  const handleCompleteSignup = async (params: {
+    user: User;
+    fullName: string;
+    nickname: string;
+    favoriteCore: 'dot' | 'angel' | 'ballet';
+    preferredDevice: string;
+    marketingConsent: boolean;
+  }) => {
+    const profile = await saveMemberSignup({
+      uid: params.user.uid,
+      email: params.user.email || '',
+      fullName: params.fullName,
+      nickname: params.nickname,
+      favoriteCore: params.favoriteCore,
+      preferredDevice: params.preferredDevice,
+      marketingConsent: params.marketingConsent,
+    });
+    setMemberProfile(profile);
+    setTrackingEmail(profile.email || params.user.email || '');
+    // Sync current guest wishlist & cart into the newly registered member account
+    for (const productId of wishlistIds) {
+      await syncWishlistToggle(params.user.uid, productId, true);
+    }
+    for (const item of cartItems) {
+      await syncCartUpsert(params.user.uid, item);
+    }
+    showToast(`🎉 ${profile.nickname}님, CORE_CASE 회원이 되신 것을 환영해요!`);
+  };
+
+  const handleUpdateProfile = async (params: {
+    fullName: string;
+    nickname: string;
+    favoriteCore: 'dot' | 'angel' | 'ballet';
+    preferredDevice: string;
+    marketingConsent: boolean;
+  }) => {
+    if (!user) return;
+    const updated = await updateMemberProfile({
+      uid: user.uid,
+      email: memberProfile?.email || user.email || '',
+      ...params,
+    });
+    setMemberProfile(updated);
+    setTrackingEmail(updated.email || user.email || '');
+    showToast('✨ 회원 정보가 업데이트되었습니다.');
+  };
+
+  const handleLogout = async () => {
+    await logoutUser();
+    setMemberProfile(null);
+    setMemberOrders([]);
+    setSessionOrderItemsByNumber({});
+    setTrackingOrderId('');
+    setTrackingEmail('');
+    showToast('안전하게 로그아웃되었습니다.');
   };
 
   // Review stats per product
@@ -171,23 +343,45 @@ export default function App() {
     const yyyy = now.getFullYear();
     const mm = String(now.getMonth() + 1).padStart(2, '0');
     const dd = String(now.getDate()).padStart(2, '0');
+    const dateStr = `${yyyy}.${mm}.${dd}`;
+    const displayAuthor =
+      review.userName === '코어*객' && memberProfile?.nickname
+        ? memberProfile.nickname
+        : review.userName;
+
     const newReview: ProductReview = {
       ...review,
+      userName: displayAuthor,
+      uid: user?.uid,
       id: `pr-user-${Date.now()}`,
-      date: `${yyyy}.${mm}.${dd}`,
+      date: dateStr,
     };
     setProductReviews((prev) => [newReview, ...prev]);
+
+    if (authReady && user) {
+      savePublicReview({
+        uid: user.uid,
+        productId: review.productId,
+        userName: displayAuthor,
+        rating: review.rating,
+        date: dateStr,
+        selectedColor: review.selectedColor,
+        selectedModel: review.selectedModel,
+        selectedType: review.selectedType,
+        comment: review.comment,
+      })
+        .then((saved) => {
+          setProductReviews((prev) =>
+            prev.map((item) => (item.id === newReview.id ? saved : item))
+          );
+        })
+        .catch(() => {
+          // Local review already shown
+        });
+    }
+
     showToast('⭐ 소중한 상품 리뷰가 등록되었습니다!');
   };
-
-  // Products dictionary by ID
-  const productsById = useMemo(() => {
-    const map: Record<string, Product> = {};
-    PRODUCTS.forEach((p) => {
-      map[p.id] = p;
-    });
-    return map;
-  }, []);
 
   // Featured products per core for the hero section
   const heroFeaturedProducts = useMemo(() => {
@@ -217,18 +411,10 @@ export default function App() {
     const unitPrice = product.price + typeDelta;
     const cartId = `${product.id}-${model}-${selectedType?.name || 'default'}-${color?.name || 'default'}`;
 
-    setCartItems((prev) => {
-      const existing = prev.find((item) => item.cartId === cartId);
-      if (existing) {
-        return prev.map((item) =>
-          item.cartId === cartId
-            ? { ...item, quantity: item.quantity + quantity }
-            : item
-        );
-      }
-      return [
-        ...prev,
-        {
+    const existing = cartItems.find((item) => item.cartId === cartId);
+    const updatedItem: CartItem = existing
+      ? { ...existing, quantity: existing.quantity + quantity }
+      : {
           cartId,
           product,
           selectedModel: model,
@@ -236,9 +422,18 @@ export default function App() {
           selectedType: selectedType?.name,
           quantity,
           unitPrice,
-        },
-      ];
+        };
+
+    setCartItems((prev) => {
+      if (existing) {
+        return prev.map((item) => (item.cartId === cartId ? updatedItem : item));
+      }
+      return [...prev, updatedItem];
     });
+
+    if (authReady && user && memberProfile) {
+      void syncCartUpsert(user.uid, updatedItem);
+    }
 
     showToast(`🛍️ "${product.koreanName}" 상품이 쇼핑백에 담겼습니다!`);
   };
@@ -266,33 +461,49 @@ export default function App() {
   };
 
   const handleUpdateQuantity = (cartId: string, delta: number) => {
+    const target = cartItems.find((it) => it.cartId === cartId);
+    if (!target) return;
+    const nextQty = target.quantity + delta;
+
     setCartItems((prev) =>
       prev
         .map((it) => {
           if (it.cartId === cartId) {
-            const nextQty = it.quantity + delta;
             return nextQty > 0 ? { ...it, quantity: nextQty } : null;
           }
           return it;
         })
         .filter((it): it is CartItem => it !== null)
     );
+
+    if (authReady && user && memberProfile) {
+      if (nextQty > 0) {
+        void syncCartUpsert(user.uid, { ...target, quantity: nextQty });
+      } else {
+        void syncCartRemove(user.uid, cartId);
+      }
+    }
   };
 
   const handleRemoveCartItem = (cartId: string) => {
     setCartItems((prev) => prev.filter((it) => it.cartId !== cartId));
+    if (authReady && user && memberProfile) {
+      void syncCartRemove(user.uid, cartId);
+    }
   };
 
   const handleToggleWishlist = (product: Product) => {
-    setWishlistIds((prev) => {
-      if (prev.includes(product.id)) {
-        showToast(`관심 상품에서 삭제되었습니다.`);
-        return prev.filter((id) => id !== product.id);
-      } else {
-        showToast(`🤍 "${product.koreanName}" 위시리스트에 담겼습니다!`);
-        return [...prev, product.id];
-      }
-    });
+    const isIncluded = wishlistIds.includes(product.id);
+    if (isIncluded) {
+      setWishlistIds((prev) => prev.filter((id) => id !== product.id));
+      showToast(`관심 상품에서 삭제되었습니다.`);
+    } else {
+      setWishlistIds((prev) => [...prev, product.id]);
+      showToast(`🤍 "${product.koreanName}" 위시리스트에 담겼습니다!`);
+    }
+    if (authReady && user && memberProfile) {
+      void syncWishlistToggle(user.uid, product.id, !isIncluded);
+    }
   };
 
   const handleApplyCoupon = (code: string) => {
@@ -340,6 +551,9 @@ export default function App() {
         onNavigateSection={handleScrollToSection}
         products={PRODUCTS}
         onOpenProductDetail={setSelectedProduct}
+        user={user}
+        memberProfile={memberProfile}
+        onOpenAuth={handleOpenAuth}
       />
 
       {/* 2. Hero Editorial Section */}
@@ -376,6 +590,9 @@ export default function App() {
 
         {/* 7. Frequently Asked Questions (FAQ) */}
         <FAQSection />
+
+        {/* 8. Project Credit */}
+        <CreditSection />
       </main>
 
       {/* 8. Footer */}
@@ -432,6 +649,9 @@ export default function App() {
         wishlistProducts={wishlistProducts}
         onRemoveFromWishlist={(id) => {
           setWishlistIds((prev) => prev.filter((pId) => pId !== id));
+          if (authReady && user && memberProfile) {
+            void syncWishlistToggle(user.uid, id, false);
+          }
           showToast(`위시리스트에서 제거되었습니다.`);
         }}
         onAddToCart={(p) => {
@@ -450,11 +670,33 @@ export default function App() {
         discountAmount={discountAmount}
         shippingFee={shippingFee}
         grandTotal={grandTotal}
-        onOrderComplete={(generatedOrderNum) => {
+        memberProfile={memberProfile}
+        userEmail={user?.email}
+        onOrderComplete={(generatedOrderNum, payload?: CompletedOrderPayload) => {
+          const orderedSnapshot = [...cartItems];
           if (generatedOrderNum) {
             setTrackingOrderId(generatedOrderNum);
+            setSessionOrderItemsByNumber((prev) => ({
+              ...prev,
+              [generatedOrderNum]: orderedSnapshot,
+            }));
           }
+          if (payload?.customerEmail) {
+            setTrackingEmail(payload.customerEmail);
+          }
+          const clearedIds = cartItems.map((it) => it.cartId);
           setCartItems([]);
+          if (authReady && user && memberProfile) {
+            void syncCartClear(user.uid, clearedIds);
+            if (payload) {
+              void saveMemberOrder({
+                uid: user.uid,
+                ...payload,
+              }).then((savedOrder) => {
+                setMemberOrders((prev) => [savedOrder, ...prev]);
+              });
+            }
+          }
           showToast(`🎉 결제가 정상적으로 승인되었습니다!`);
         }}
         onTrackOrder={(orderId, email) => {
@@ -470,6 +712,33 @@ export default function App() {
         onClose={() => setIsOrderTrackingOpen(false)}
         initialOrderId={trackingOrderId}
         initialEmail={trackingEmail}
+        memberProfile={memberProfile}
+        userEmail={user?.email}
+        memberOrders={memberOrders}
+        sessionOrderItemsByNumber={sessionOrderItemsByNumber}
+      />
+
+      {/* Member Login / Sign-up / Account Modal */}
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        initialMode={authModalMode}
+        onClose={() => setIsAuthModalOpen(false)}
+        user={user}
+        memberProfile={memberProfile}
+        orders={memberOrders}
+        wishlistCount={wishlistIds.length}
+        cartCount={cartItems.reduce((sum, item) => sum + item.quantity, 0)}
+        appliedCouponCode={couponCode}
+        onGoogleLogin={signInWithGoogle}
+        onCompleteSignup={handleCompleteSignup}
+        onUpdateProfile={handleUpdateProfile}
+        onLogout={handleLogout}
+        onApplyWelcomeCoupon={() => handleApplyCoupon('CORE10')}
+        onTrackOrder={(orderNumber, email) => {
+          setTrackingOrderId(orderNumber);
+          setTrackingEmail(email);
+          setIsOrderTrackingOpen(true);
+        }}
       />
 
       {/* Toast Notification Banner */}
